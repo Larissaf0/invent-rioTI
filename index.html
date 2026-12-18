@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InventárioTI</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="description" content="InventárioTI — Sistema de inventário e gestão de TI da prefeitura municipal para controle de inventário de equipamentos, peças, rotinas de backup, equipe e central de observações.">
+<meta property="og:title" content="InventárioTI">
+<meta property="og:description" content="InventárioTI — Sistema de inventário e gestão de TI da prefeitura municipal para controle de inventário de equipamentos, peças, rotinas de backup, equipe e central de observações.">
+<link rel="icon" type="image/png" href="/logo.png">
+<link rel="alternate icon" type="image/svg+xml" href="/logo.svg">
+<link rel="apple-touch-icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+
+<!-- ============ TELA DE LOGIN INSTITUCIONAL ============ -->
+<div id="loginScreen" class="login-screen active" role="dialog" aria-modal="true" aria-labelledby="loginMainTitle">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-crest" title="InventárioTI">
+        <img src="/logo.png" alt="InventárioTI" style="width:100%;height:100%;object-fit:cover;display:block;">
+      </div>
+      <h1 class="login-title" id="loginMainTitle">InventárioTI</h1>
+      <p class="login-subtitle">Gestão de Equipamentos</p>
+    </div>
+
+    <div class="login-body">
+      <!-- Mensagem de erro dinâmica -->
+      <div class="login-alert-error" id="loginScreenErrorAlert" role="alert">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="loginScreenErrorMessage">Credenciais inválidas. Verifique o usuário e a senha.</span>
+      </div>
+
+      <!-- FORMULÁRIO DE LOGIN -->
+      <form id="loginGateForm" autocomplete="on" onsubmit="event.preventDefault(); if(window.handleLoginGateSubmit) window.handleLoginGateSubmit(event); return false;">
+        <div class="login-input-group">
+          <label for="loginGateEmail">E-mail ou Usuário</label>
+          <div class="login-input-wrap">
+            <span class="login-input-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <input type="text" id="loginGateEmail" name="username" placeholder="Digite seu e-mail ou usuário" required autocomplete="username">
+          </div>
+        </div>
+
+        <div class="login-input-group">
+          <label for="loginGatePassword">Senha</label>
+          <div class="login-input-wrap">
+            <span class="login-input-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input type="password" id="loginGatePassword" name="password" placeholder="Digite sua senha" required autocomplete="current-password">
+            <button type="button" class="login-pw-toggle" id="loginGatePwToggle" aria-label="Mostrar ou ocultar senha" title="Alternar visualização da senha">
+              <svg id="loginGatePwToggleIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;color:var(--ink-soft);font-weight:500;">
+            <input type="checkbox" id="loginGateRemember" style="accent-color:var(--green-700);width:15px;height:15px;" checked>
+            <span>Manter conectado</span>
+          </label>
+        </div>
+
+        <button type="submit" class="login-btn-submit" id="loginGateSubmitBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          <span id="loginGateSubmitBtnText">Entrar</span>
+        </button>
+      </form>
+    </div>
+
+    <div class="login-footer-text">
+      InventárioTI
+    </div>
+  </div>
+</div>
+
+<div class="app hidden-for-auth" id="mainAppContainer">
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="appSidebar" aria-label="Menu principal">
+    <div class="brand">
+      <div class="brand-content" id="brandHeader" title="InventárioTI">
+        <div class="brand-mark" title="InventárioTI">
+          <img src="/logo.png" alt="InventárioTI" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        <div class="brand-text">InventárioTI<span>Gestão de Equipamentos</span></div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Visão geral</div>
+      <button class="nav-item active" data-view="dashboard" title="Dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span class="nav-text">Dashboard</span>
+      </button>
+
+      <div class="nav-label">Módulos</div>
+      <button class="nav-item" data-view="inventario" title="Inventário">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+        <span class="nav-text">Inventário</span>
+      </button>
+      <button class="nav-item" data-view="pecas" title="Peças">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+        <span class="nav-text">Peças</span>
+      </button>
+
+      <button class="nav-item" data-view="observacoes" title="Observações">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M9 14l2 2 4-4"/></svg>
+        <span class="nav-text">Observações</span>
+      </button>
+
+      <div class="nav-label">Nuvem & Conexão</div>
+      <button class="nav-item" data-view="nuvem" title="Sincronização em Nuvem Automática">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><polyline points="12 12 12 8 10 10"/><polyline points="12 16 12 12 14 14"/></svg>
+        <span class="nav-text">Nuvem & Sincronização</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      InventárioTI
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="topbar-toggle-btn" id="topbarToggleBtn" type="button" aria-label="Alternar menu lateral" title="Alternar menu lateral (Ctrl+B)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+        </button>
+        <div class="topbar-title" style="display:flex;align-items:center;gap:12px;">
+          <button type="button" id="btnVoltarPagina" class="btn btn-secondary btn-sm" style="display:none;white-space:nowrap;" title="Voltar à página anterior">← Voltar</button>
+          <h1 id="pageTitle" style="margin:0;">Dashboard</h1>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="user-chip" id="topbarUserChip" role="button" tabindex="0" title="Gerenciar equipe" style="cursor:pointer;">
+          <div class="user-avatar" id="topbarUserAvatar">AD</div>
+          <div>
+            <div class="u-name" id="topbarUserName">Administrador</div>
+            <div class="u-role" id="topbarUserRole">Gestor de TI</div>
+          </div>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:4px;opacity:0.6;"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+
+        <button class="topbar-logout-btn" id="topbarLogoutBtn" type="button" title="Encerrar sessão e bloquear o programa">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Sair</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="view active" id="view-dashboard">
+
+        <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
+          <div class="kpi-card kpi-clicavel" data-ir="inventario" title="Clique para ver no Inventário">
+            <div class="kpi-top">
+              <div class="kpi-icon green">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              </div>
+              <span class="kpi-trend" id="dashKpiInvTrend">inventário</span>
+            </div>
+            <div class="kpi-num" id="dashKpiTotalAtivos">0</div>
+            <div class="kpi-label">Ativos de TI cadastrados</div>
+          </div>
+
+          <div class="kpi-card kpi-clicavel" data-ir="inventario" data-filtro="hd" title="Clique para ver no Inventário">
+            <div class="kpi-top"><div class="kpi-icon orange">HD</div><span class="kpi-trend">armazenamento</span></div>
+            <div class="kpi-num" id="dashKpiSoHd">0</div>
+            <div class="kpi-label">Máquinas só com HD</div>
+          </div>
+
+          <div class="kpi-card kpi-clicavel" data-ir="inventario" data-filtro="ram4" title="Clique para ver no Inventário">
+            <div class="kpi-top"><div class="kpi-icon orange">GB</div><span class="kpi-trend">memória</span></div>
+            <div class="kpi-num" id="dashKpiRamBaixa">0</div>
+            <div class="kpi-label">Com 4 GB de RAM ou menos</div>
+          </div>
+
+          <div class="kpi-card kpi-clicavel" data-ir="inventario" data-filtro="winAntigo" title="Clique para ver no Inventário">
+            <div class="kpi-top"><div class="kpi-icon orange">SO</div><span class="kpi-trend">sistema</span></div>
+            <div class="kpi-num" id="dashKpiWinAntigo">0</div>
+            <div class="kpi-label">Com Windows 7, 8 ou 10 (sem suporte padrão)</div>
+          </div>
+
+          <div class="kpi-card kpi-clicavel" data-ir="inventario" data-filtro="manutencao" title="Clique para ver no Inventário">
+            <div class="kpi-top">
+              <div class="kpi-icon orange">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+              </div>
+              <span class="kpi-trend">manutenção</span>
+            </div>
+            <div class="kpi-num" id="dashKpiManutencao">0</div>
+            <div class="kpi-label">Equipamentos em manutenção</div>
+          </div>
+        </div>
+
+        <div class="panel dash-pie-panel">
+          <div class="dash-pie-header">
+            <div>
+              <h2>Distribuição de equipamentos por setor</h2>
+              <p class="panel-sub" style="margin-bottom:0;">Visualização proporcional do inventário por sec. municipal</p>
+            </div>
+            <div class="dash-pie-controls">
+              <select class="filter-select" id="dash-pie-status-filter" style="font-size:12.5px;padding:7px 28px 7px 10px;">
+                <option value="">Todos os status</option>
+                <option value="Ativo">Em uso / Ativo</option>
+                <option value="Manutenção">Em manutenção</option>
+                <option value="Inativo">Inativo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="dash-pie-layout">
+            <div class="pie-chart-container">
+              <div id="dashSectorPieChart"></div>
+              <div class="pie-center-info">
+                <div class="pie-center-num" id="dashPieCenterNum">0</div>
+                <div class="pie-center-label" id="dashPieCenterLabel">Total de equipamentos</div>
+              </div>
+            </div>
+
+            <div style="min-width:0;">
+              <div class="pie-legend-grid" id="dashSectorPieLegend"></div>
+              <div class="pie-hint-foot">
+                <span>Passe o mouse para detalhes · Clique no setor para abrir no <strong>Inventário</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="panel">
+            <h2>Status do inventário</h2>
+            <p class="panel-sub">Distribuição dos ativos cadastrados por situação atual</p>
+            <div class="bar-row">
+              <span class="bar-label">Em uso / Ativo</span>
+              <div class="bar-track"><div class="bar-fill green" id="dashBarGreen" style="width:78%"></div></div>
+              <span class="bar-val" id="dashValGreen">146</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Manutenção</span>
+              <div class="bar-track"><div class="bar-fill orange" id="dashBarOrange" style="width:14%"></div></div>
+              <span class="bar-val" id="dashValOrange">26</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Inativo</span>
+              <div class="bar-track"><div class="bar-fill red" id="dashBarRed" style="width:8%"></div></div>
+              <span class="bar-val" id="dashValRed">15</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Atividade recente</h2>
+            <p class="panel-sub">Últimas alterações registradas no sistema</p>
+            <div class="activity-list" id="dashActivityList">
+              <div class="empty-state" style="padding:26px 12px;font-size:13px;color:var(--ink-faint);">
+                Nenhuma alteração recente registrada. Novos cadastros aparecerão automaticamente aqui.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel mini-table-wrap" hidden>
+          <h2>Backups e equipamentos que precisam de atenção</h2>
+          <p class="panel-sub">Equipamentos com alto risco de perda de informação ou rotina de backup com falha/atraso</p>
+          <div class="table-wrap" style="border:1px solid var(--border);">
+            <table>
+              <thead>
+                <tr><th>Equipamento (Inventário)</th><th>Setor</th><th>Risco de perda</th><th>Última execução</th><th>Status</th></tr>
+              </thead>
+              <tbody id="dashBackupAlerts"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============ INVENTÁRIO ============ -->
+      <section class="view" id="view-inventario">
+        <div class="view-head">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-secondary" id="inv-btn-registrar-mod" style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--green-800);border-color:var(--green-300);background:#f0fdf4;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              Registrar Modificação de Peças
+            </button>
+            <button class="btn btn-primary" data-new="inventario">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Novo item
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-field">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" id="inv-search" placeholder="Buscar por patrimônio, equipamento ou usuário...">
+          </div>
+          <select class="filter-select" id="inv-filter-setor" title="Filtrar por Sec. ou Órgão"></select>
+          <select class="filter-select" id="inv-filter-status" title="Filtrar por Status"></select>
+          <!-- Filtro de RAM com Caixa Selecionável (Múltipla Escolha) -->
+          <div class="multi-select-wrap" id="inv-ram-multiselect">
+            <button type="button" class="multi-select-btn" id="inv-ram-btn" title="Filtrar por quantidade de RAM (clique para selecionar uma ou mais)">
+              <span id="inv-ram-btn-label">RAM (info - DDR): Todas</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="multi-select-popover" id="inv-ram-popover">
+              <div class="multi-select-head">
+                <span>Memórias RAM (DDR)</span>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" id="inv-ram-select-all-btn">Marcar todas</button>
+                  <button type="button" id="inv-ram-clear-btn">Limpar</button>
+                  <button type="button" id="inv-ram-close-btn" style="color:var(--ink-faint);margin-left:2px;">✕ Fechar</button>
+                </div>
+              </div>
+              <div class="multi-select-options" id="inv-ram-options"></div>
+            </div>
+          </div>
+
+          <!-- Filtro de Armazenamento: Apenas HD ou SSD -->
+          <select class="filter-select" id="inv-filter-armazenamento" title="Filtrar por Armazenamento (HD ou SSD)">
+            <option value="">Armazenamento: Todos</option>
+            <option value="SSD">Apenas SSD</option>
+            <option value="HD">Apenas HD / HDD</option>
+            <option value="Não aplicável">Sem disco (Não aplicável)</option>
+          </select>
+          <button class="btn btn-secondary btn-sm" id="inv-btn-clear-filters" title="Limpar todos os filtros do inventário" style="display:none;padding:6px 12px;font-size:12px;align-items:center;gap:5px;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            Limpar filtros
+          </button>
+          <span class="filter-count" id="inv-count"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Patrimônio</th><th>Equipamento</th><th>Setor</th><th>Usuário</th>
+                <th>Especificações</th><th>Status</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ PEÇAS AVULSAS (SEM TOMBAMENTO) ============ -->
+      <section class="view" id="view-pecas">
+        <div class="view-head">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-secondary" id="pecas-btn-mov">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4"/></svg>
+              Movimentar estoque (+ / -)
+            </button>
+            <button class="btn btn-primary" data-new="pecas">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Nova peça avulsa
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom:18px;">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon green">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+              </div>
+              <span class="kpi-trend">sem tombamento</span>
+            </div>
+            <div class="kpi-num" id="pecasKpiTipos">0</div>
+            <div class="kpi-label">Tipos de peças cadastrados</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon green">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              </div>
+              <span class="kpi-trend">unidades físicas</span>
+            </div>
+            <div class="kpi-num" id="pecasKpiUnidades">0</div>
+            <div class="kpi-label">Total de itens em estoque</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon orange">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+              </div>
+              <span class="kpi-trend">nível mínimo</span>
+            </div>
+            <div class="kpi-num" id="pecasKpiAbaixoMin" style="color:var(--orange-700);">0</div>
+            <div class="kpi-label">Itens com estoque baixo / crítico</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon green">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+              </div>
+              <span class="kpi-trend">estado</span>
+            </div>
+            <div class="kpi-num" id="pecasKpiNovas">0</div>
+            <div class="kpi-label">Peças novas / lacradas</div>
+          </div>
+        </div>
+
+        <!-- Barra de Organização de Categorias de Peças -->
+        <div class="pecas-cat-nav" id="pecas-cat-nav">
+          <button class="pecas-cat-btn active" data-pecas-cat="">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Todas as Categorias</span>
+            <span class="pecas-cat-badge" id="pecas-cat-count-all">0</span>
+          </button>
+          <button class="pecas-cat-btn" data-pecas-cat="RAM">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 18v2M10 18v2M14 18v2M18 18v2M6 6V4M10 6V4M14 6V4M18 6V4"/><line x1="6" y1="10" x2="6.01" y2="10"/><line x1="10" y1="10" x2="10.01" y2="10"/><line x1="14" y1="10" x2="14.01" y2="10"/><line x1="18" y1="10" x2="18.01" y2="10"/></svg>
+            <span>RAM</span>
+            <span class="pecas-cat-badge" id="pecas-cat-count-ram">0</span>
+          </button>
+          <button class="pecas-cat-btn" data-pecas-cat="Armazenamento (HDD/SSD)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="12" x2="2" y2="12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/></svg>
+            <span>Armazenamento (HDD/SSD)</span>
+            <span class="pecas-cat-badge" id="pecas-cat-count-armazenamento">0</span>
+          </button>
+          <button class="pecas-cat-btn" data-pecas-cat="Fontes">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Fontes</span>
+            <span class="pecas-cat-badge" id="pecas-cat-count-fontes">0</span>
+          </button>
+          <button class="pecas-cat-btn" data-pecas-cat="Cabos">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M9 2v4M15 2v4"/><rect x="6" y="8" width="12" height="6" rx="2"/><path d="M12 14v8"/></svg>
+            <span>Cabos</span>
+            <span class="pecas-cat-badge" id="pecas-cat-count-cabos">0</span>
+          </button>
+          <button class="pecas-cat-btn" data-pecas-cat="Outros">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>
+            <span>Outros</span>
+            <span class="pecas-cat-badge" id="pecas-cat-count-outros">0</span>
+          </button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-field">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" id="pecas-search" placeholder="Buscar por peça, categoria, modelo ou localização...">
+          </div>
+          <select class="filter-select" id="pecas-filter-cat"></select>
+          <select class="filter-select" id="pecas-filter-estado"></select>
+          <select class="filter-select" id="pecas-filter-estoque">
+            <option value="">Todos os níveis de estoque</option>
+            <option value="baixo">Apenas estoque baixo / crítico</option>
+            <option value="ok">Estoque regular</option>
+          </select>
+          <div class="obs-mode-btn-group" style="margin-left:auto;">
+            <button class="obs-mode-btn active" id="pecas-view-table-btn" title="Visualização em tabela">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              Tabela
+            </button>
+            <button class="obs-mode-btn" id="pecas-view-cards-btn" title="Visualização em cartões">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              Cartões
+            </button>
+          </div>
+          <span class="filter-count" id="pecas-count"></span>
+        </div>
+
+        <div id="pecas-container-table" class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Peça / Componente</th><th>Categoria</th><th>Marca / Modelo</th>
+                <th>Qtd em Estoque</th><th>Localização (Armário/Gaveta)</th>
+                <th>Estado</th><th>Tipo / Especificação</th><th style="text-align:right;min-width:170px;">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="pecas-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="pecas-container-cards" class="pecas-grid" style="display:none;"></div>
+      </section>
+
+
+
+      <!-- ============ BACKUPS ============ -->
+      <section class="view" id="view-backups">
+        <div class="view-head">
+          <button class="btn btn-primary" data-new="backups">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Nova rotina / análise
+          </button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-field">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" id="bkp-search" placeholder="Buscar por patrimônio, equipamento ou análise...">
+          </div>
+          <select class="filter-select" id="bkp-filter-setor"></select>
+          <select class="filter-select" id="bkp-filter-risco"></select>
+          <select class="filter-select" id="bkp-filter-status"></select>
+          <span class="filter-count" id="bkp-count"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Equipamento (Inventário)</th><th>Setor</th><th>Análise de necessidade (Dados)</th>
+                <th>Risco de perda</th><th>Cópia / Local</th><th>Frequência</th><th>Última execução</th><th>Status</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="bkp-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ OBSERVAÇÕES E ANOTAÇÕES (3 ABAS) ============ -->
+      <section class="view" id="view-observacoes">
+        <div class="view-head">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;" id="obs-top-actions">
+            <button class="btn btn-secondary" id="btn-routine-templates" title="Carregar modelos prontos de rotina de TI">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M9 14l2 2 4-4"/></svg>
+              Modelos de Rotina
+            </button>
+            <button class="btn btn-primary" id="obs-primary-action-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span id="obs-primary-btn-label">Nova Tarefa / Checklist</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de Navegação das 3 Abas Principais -->
+        <div class="obs-tabs-nav">
+          <button class="obs-tab-btn active" data-subtab="checklist">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <span>Tarefas Realizadas & Checklist</span>
+            <span class="obs-tab-badge" id="subtab-badge-checklist">0</span>
+          </button>
+          <button class="obs-tab-btn" data-subtab="notas">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+            </svg>
+            <span>Bloco de Notas Organizado</span>
+            <span class="obs-tab-badge" id="subtab-badge-notas">0</span>
+          </button>
+          <button class="obs-tab-btn" data-subtab="secretarias">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18M3 7v14M21 7v14M6 11h4M6 15h4M14 11h4M14 15h4M9 3l3-2 3 2v4H9z"/>
+            </svg>
+            <span>Anotações por Sec./Órgão</span>
+            <span class="obs-tab-badge" id="subtab-badge-secretarias">0</span>
+          </button>
+        </div>
+
+        <!-- ==================== SUB-ABA 1: CHECKLIST / TAREFAS REALIZADAS ==================== -->
+        <div class="obs-subtab-pane active" id="pane-checklist">
+          <!-- KPIs de Tarefas -->
+          <div class="kpi-grid" style="margin-bottom:18px;">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-icon green">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                </div>
+                <span class="kpi-trend">registradas</span>
+              </div>
+              <div class="kpi-num" id="chkKpiTotal">0</div>
+              <div class="kpi-label">Tarefas e blocos cadastrados</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-icon green">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/></svg>
+                </div>
+                <span class="kpi-trend">100% concluídas</span>
+              </div>
+              <div class="kpi-num" id="chkKpiConcluidas" style="color:var(--green-700);">0</div>
+              <div class="kpi-label">Tarefas totalmente realizadas</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-icon orange">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <span class="kpi-trend">em andamento</span>
+              </div>
+              <div class="kpi-num" id="chkKpiPendentes" style="color:var(--orange-700);">0</div>
+              <div class="kpi-label">Tarefas com itens pendentes</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <div class="kpi-icon green">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <span class="kpi-trend">subitens checados</span>
+              </div>
+              <div class="kpi-num" id="chkKpiItensTotais">0</div>
+              <div class="kpi-label">Total de itens concluídos</div>
+            </div>
+          </div>
+
+          <!-- Filtros de Tarefas -->
+          <div class="filter-bar">
+            <div class="search-field">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+              <input type="text" id="chk-search" placeholder="Buscar por tarefa, laudo ou técnico...">
+            </div>
+            <select class="filter-select" id="chk-filter-tipo">
+              <option value="">Todos os tipos de tarefa</option>
+              <option value="Manutenção Preventiva">Manutenção Preventiva</option>
+              <option value="Manutenção Corretiva">Manutenção Corretiva</option>
+              <option value="Instalação & Configuração">Instalação & Configuração</option>
+              <option value="Backup & Segurança">Backup & Segurança</option>
+              <option value="Rede & Conectividade">Rede & Conectividade</option>
+              <option value="Atendimento ao Usuário">Atendimento ao Usuário</option>
+            </select>
+            <select class="filter-select" id="chk-filter-setor"></select>
+            <select class="filter-select" id="chk-filter-status">
+              <option value="">Todos os status</option>
+              <option value="concluida">Apenas 100% Realizadas</option>
+              <option value="pendente">Pendentes / Em Andamento</option>
+            </select>
+            <span class="filter-count" id="chk-count"></span>
+          </div>
+
+          <!-- Lista de Tarefas / Checklist -->
+          <div id="checklist-tasks-container" class="tasks-grid"></div>
+        </div>
+
+        <!-- ==================== SUB-ABA 2: BLOCO DE NOTAS ORGANIZADO ==================== -->
+        <div class="obs-subtab-pane" id="pane-notas">
+          <!-- Filtros e Controles de Exibição das Notas -->
+          <div class="filter-bar">
+            <div class="search-field" style="max-width:300px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+              <input type="text" id="notas-search" placeholder="Buscar no texto das notas...">
+            </div>
+            <select class="filter-select" id="notas-sort-select">
+              <option value="pin_first">Fixadas primeiro (Padrão)</option>
+              <option value="recent">Mais recentes primeiro</option>
+              <option value="alpha">Ordem alfabética (A-Z)</option>
+              <option value="pasta">Agrupadas por Pasta</option>
+            </select>
+
+            <div class="obs-mode-btn-group" style="margin-left:auto;">
+              <button class="obs-mode-btn active" id="notas-mode-cards-btn" title="Visualização em Cartões">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                Cartões
+              </button>
+              <button class="obs-mode-btn" id="notas-mode-split-btn" title="Painel Dividido (Lista + Leitor/Editor)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+                Painel Dividido
+              </button>
+            </div>
+            <span class="filter-count" id="notas-count"></span>
+          </div>
+
+          <!-- Menus Retráteis: Pastas Organizadoras e Tags Rápidas (retraídos para não poluir a interface) -->
+          <div class="retract-controls-bar">
+            <details class="retractable-box" id="notas-folders-details">
+              <summary class="retractable-summary">
+                <div class="retract-summary-left">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                  <span>Pastas Organizadoras</span>
+                  <span class="retract-active-pill" id="notas-folder-active-label">Todas</span>
+                </div>
+                <svg class="retract-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </summary>
+              <div class="retractable-content">
+                <div class="notes-folder-bar" id="notes-folders-bar"></div>
+              </div>
+            </details>
+
+            <details class="retractable-box" id="notas-tags-details">
+              <summary class="retractable-summary">
+                <div class="retract-summary-left">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                  <span>Filtrar por Tags</span>
+                  <span class="retract-active-pill" id="notas-tag-active-label">Todas</span>
+                </div>
+                <svg class="retract-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </summary>
+              <div class="retractable-content">
+                <div id="notas-tags-cloud" class="notas-tags-cloud-wrap"></div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Conteúdo Dinâmico das Notas (Cards ou Split View) -->
+          <div id="notas-content-area"></div>
+        </div>
+
+        <!-- ==================== SUB-ABA 3: ANOTAÇÕES POR SECRETARIA ==================== -->
+        <div class="obs-subtab-pane" id="pane-secretarias">
+          <!-- Barra Seletora de Secretarias -->
+          <div style="margin-bottom:14px;">
+            <span style="font-size:12px;font-weight:700;color:var(--green-900);text-transform:uppercase;letter-spacing:0.04em;display:block;margin-bottom:8px;">Selecione a Sec./Órgão para consultar o dossiê e anotações:</span>
+            <div class="sec-selector-strip" id="sec-selector-strip"></div>
+          </div>
+
+          <!-- Dossiê da Secretaria Selecionada -->
+          <div id="sec-dossier-container"></div>
+        </div>
+      </section>
+
+      <!-- ============ RELATÓRIOS ============ -->
+      <section class="view" id="view-relatorios">
+        <div class="view-head">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-secondary" id="rep-btn-csv">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Exportar CSV
+            </button>
+            <button class="btn btn-secondary" id="rep-btn-print">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Imprimir
+            </button>
+            <button class="btn btn-primary" id="rep-btn-pdf">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+              Baixar PDF (jsPDF)
+            </button>
+          </div>
+        </div>
+
+        <div class="report-config">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <strong style="font-size:13px;color:var(--ink);">1. Período e Recorte</strong>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="report-presets">
+                <button class="chip-btn" data-rep-preset="30d">Últimos 30 dias</button>
+                <button class="chip-btn" data-rep-preset="semestre">2º Semestre 2026</button>
+                <button class="chip-btn" data-rep-preset="ano">Ano 2026</button>
+                <button class="chip-btn active" data-rep-preset="tudo">Todo o período</button>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="rep-btn-clear-filters" title="Limpar todos os filtros do relatório" style="padding:4px 10px;font-size:12px;height:28px;display:inline-flex;align-items:center;gap:4px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                Limpar filtros
+              </button>
+            </div>
+          </div>
+
+          <div class="report-config-row">
+            <div class="field">
+              <label>Data inicial</label>
+              <input type="date" id="rep-date-start" value="2025-01-01">
+            </div>
+            <div class="field">
+              <label>Data final</label>
+              <input type="date" id="rep-date-end" value="2026-12-31">
+            </div>
+            <div class="field">
+              <label>Setor / Sec.</label>
+              <select id="rep-filter-setor" title="Filtrar por Sec. ou Órgão"></select>
+            </div>
+
+            <!-- Filtro de RAM com Caixa Selecionável (Múltipla Escolha) no Relatório -->
+            <div class="field" style="position:relative;">
+              <label>Hardware (Memória RAM)</label>
+              <div class="multi-select-wrap" id="rep-ram-multiselect" style="width:100%;">
+                <button type="button" class="multi-select-btn" id="rep-ram-btn" title="Filtrar por quantidade de RAM (clique para selecionar uma ou mais)" style="width:100%;justify-content:space-between;">
+                  <span id="rep-ram-btn-label">RAM (info - DDR): Todas</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="multi-select-popover" id="rep-ram-popover" style="width:100%;min-width:270px;z-index:95;">
+                  <div class="multi-select-head">
+                    <span>Memórias RAM (DDR)</span>
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" id="rep-ram-select-all-btn">Marcar todas</button>
+                      <button type="button" id="rep-ram-clear-btn">Limpar</button>
+                      <button type="button" id="rep-ram-close-btn" style="color:var(--ink-faint);margin-left:2px;">✕ Fechar</button>
+                    </div>
+                  </div>
+                  <div class="multi-select-options" id="rep-ram-options"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Filtro de Armazenamento: Apenas HD ou SSD -->
+            <div class="field">
+              <label>Armazenamento (HD ou SSD)</label>
+              <select class="filter-select" id="rep-filter-armazenamento" title="Filtrar por Armazenamento (HD ou SSD)">
+                <option value="">Armazenamento: Todos os tipos</option>
+                <option value="SSD">Apenas SSD</option>
+                <option value="HD">Apenas HD / HDD</option>
+                <option value="Não aplicável">Sem disco (Não aplicável)</option>
+              </select>
+            </div>
+
+            <!-- Filtro de Status do Equipamento -->
+            <div class="field">
+              <label>Status do Equipamento</label>
+              <select class="filter-select" id="rep-filter-status" title="Filtrar por status do inventário">
+                <option value="">Todos os status</option>
+                <option value="Em uso">Em uso</option>
+                <option value="Ativo">Ativo</option>
+                <option value="Manutenção">Em manutenção</option>
+                <option value="Inativo">Inativo</option>
+              </select>
+            </div>
+
+            <!-- Filtro de Risco de Perda -->
+            <div class="field">
+              <label>Risco de perda (Backups)</label>
+              <select id="rep-filter-risco" title="Filtrar rotinas de backup por risco de perda"></select>
+            </div>
+
+            <!-- Filtro de Categoria de Peças -->
+            <div class="field">
+              <label>Categoria de Peças (Almoxarifado)</label>
+              <select class="filter-select" id="rep-filter-pecas-cat" title="Filtrar peças e movimentações por categoria">
+                <option value="">Todas as categorias</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <strong style="font-size:13px;color:var(--ink);">2. Dados selecionados para compor o relatório</strong>
+              <div style="display:flex;gap:8px;font-size:12px;">
+                <button type="button" id="rep-chk-select-all" style="background:none;border:none;color:var(--green-700);font-weight:600;cursor:pointer;padding:0;">Marcar todos</button>
+                <span style="color:var(--border);">|</span>
+                <button type="button" id="rep-chk-clear-all" style="background:none;border:none;color:var(--ink-faint);cursor:pointer;padding:0;">Desmarcar todos</button>
+              </div>
+            </div>
+            <div class="report-checks">
+              <label class="chk-label"><input type="checkbox" id="rep-chk-inv" checked> Inventário de TI e Hardware</label>
+              <label class="chk-label"><input type="checkbox" id="rep-chk-pecas" checked> Peças (Sem tombamento)</label>
+              <label class="chk-label"><input type="checkbox" id="rep-chk-mov" checked> Movimentações de Estoque de Peças (Origem / Destino)</label>
+              <label class="chk-label"><input type="checkbox" id="rep-chk-bkp" checked> Backups por Equipamento e Risco</label>
+              <label class="chk-label"><input type="checkbox" id="rep-chk-quadro-obs" checked> Tarefas Realizadas, Anotações e Ocorrências</label>
+              <label class="chk-label"><input type="checkbox" id="rep-chk-obs" checked> Histórico de Observações do Inventário</label>
+              <label class="chk-label"><input type="checkbox" id="rep-chk-notas" checked> Procedimentos e Base de Conhecimento TI</label>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:14px;">
+            <strong style="display:block;font-size:13px;color:var(--ink);margin-bottom:10px;">3. Personalização de Cabeçalho e Rodapé da Prefeitura (PDF)</strong>
+            <div class="report-config-row">
+              <div class="field">
+                <label>Nome da Prefeitura / Órgão (Cabeçalho)</label>
+                <input type="text" id="rep-head-orgao" value="Prefeitura Municipal — Sec. de Administração">
+              </div>
+              <div class="field">
+                <label>Setor / Coord. Emissora (Cabeçalho)</label>
+                <input type="text" id="rep-head-setor" value="Setor de Tecnologia da Informação — TI">
+              </div>
+              <div class="field">
+                <label>CNPJ / Endereço / Contato (Cabeçalho)</label>
+                <input type="text" id="rep-head-info" value="CNPJ: 12.345.678/0001-90 · Paço Municipal, Centro">
+              </div>
+              <div class="field">
+                <label>Título do Documento</label>
+                <input type="text" id="rep-head-titulo" value="Relatório Consolidado — InventárioTI">
+              </div>
+            </div>
+            <div class="report-config-row" style="margin-top:10px;">
+              <div class="field">
+                <label>Responsável / Assinatura (Rodapé)</label>
+                <input type="text" id="rep-foot-resp" value="Setor de TI — Coord. de TI Municipal">
+              </div>
+              <div class="field" style="grid-column: span 2;">
+                <label>Texto Institucional do Rodapé (Rodapé de todas as páginas)</label>
+                <input type="text" id="rep-foot-texto" value="Documento oficial emitido pelo InventárioTI · Uso Interno">
+              </div>
+              <div class="field">
+                <label>Orientação do PDF</label>
+                <select id="rep-pdf-orient">
+                  <option value="landscape" selected>Paisagem (A4 Horizontal)</option>
+                  <option value="portrait">Retrato (A4 Vertical)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-doc" id="reportPreview"></div>
+      </section>
+
+      <!-- ============ NUVEM & SINCRONIZAÇÃO AUTOMÁTICA ============ -->
+      <section class="view" id="view-nuvem">
+        <div class="cloud-banner">
+          <div class="cloud-banner-left">
+            <div class="cloud-banner-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                <path d="M12 13v6M9 16l3-3 3 3"/>
+              </svg>
+            </div>
+            <div>
+              <h2>Central de Nuvem & Sincronização Automática</h2>
+              <p>Replicando inventário, peças, acessos, backups e notas diretamente no Google Cloud Firestore com redundância e tolerância a falhas.</p>
+            </div>
+          </div>
+          <div class="cloud-banner-right">
+            <button class="btn btn-secondary" id="cloudBtnPullView" type="button" style="background:#fff;color:var(--ink);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Puxar da Nuvem
+            </button>
+            <button class="btn btn-primary" id="cloudBtnSyncNowView" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+              Sincronizar Agora
+            </button>
+          </div>
+        </div>
+
+        <!-- Painel de Controle e Status da Nuvem -->
+        <div class="dash-grid" style="margin-bottom:24px;">
+          <div class="panel" style="display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <div>
+                <h2>Estado da Sincronização</h2>
+                <p class="panel-sub" style="margin-bottom:0;">Configuração de envio contínuo para o banco de dados</p>
+              </div>
+              <label class="cloud-switch-label" for="cloudAutoSyncToggleView">
+                <div class="cloud-switch">
+                  <input type="checkbox" id="cloudAutoSyncToggleView" checked>
+                  <span class="cloud-slider"></span>
+                </div>
+                <span id="cloudAutoSyncLabelView">Automática: Ativada</span>
+              </label>
+            </div>
+
+            <div style="background:var(--surface-muted);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;">
+                <span style="color:var(--ink-soft);">Status do cluster:</span>
+                <span class="badge green" id="cloudClusterBadge">Conectado (Firestore Enterprise)</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;">
+                <span style="color:var(--ink-soft);">Última sincronização bem-sucedida:</span>
+                <strong id="cloudLastSyncDetail" style="color:var(--ink);">Hoje às --:--:--</strong>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;">
+                <span style="color:var(--ink-soft);">Banco de dados ativo:</span>
+                <span style="font-family:monospace;font-size:11.5px;color:var(--green-900);background:var(--green-100);padding:2px 6px;border-radius:4px;">ai-studio-governanadetimun-f9092bb7-144c-4d34-8a43-1cd717d001fd</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;">
+                <span style="color:var(--ink-soft);">Modo Offline / Resiliência:</span>
+                <span style="font-size:12px;color:var(--green-700);font-weight:600;">Ativo (Cache Local Seguro)</span>
+              </div>
+            </div>
+
+            <p style="font-size:12px;color:var(--ink-faint);margin:0;line-height:1.45;">
+              Quando a sincronização automática está ativada, todas as alterações são salvas localmente e enviadas à nuvem em milissegundos através do Firebase Firestore, garantindo disponibilidade mesmo após fechar o navegador.
+            </p>
+          </div>
+
+          <div class="panel" style="display:flex;flex-direction:column;gap:14px;">
+            <h2>Exportação e Cópia de Segurança</h2>
+            <p class="panel-sub" style="margin-bottom:8px;">Gere backups locais em formato JSON ou restaure arquivos anteriores.</p>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <button class="btn btn-secondary" id="cloudBtnDownloadBackup" type="button" style="justify-content:flex-start;width:100%;padding:12px 14px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <div style="text-align:left;">
+                  <div style="font-weight:600;">Baixar Snapshot Completo (.JSON)</div>
+                  <div style="font-size:11.5px;color:var(--ink-faint);font-weight:normal;">Download com todos os itens, peças, backups e notas</div>
+                </div>
+              </button>
+
+              <label class="btn btn-secondary" style="justify-content:flex-start;width:100%;padding:12px 14px;cursor:pointer;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <div style="text-align:left;">
+                  <div style="font-weight:600;">Restaurar Arquivo de Backup (.JSON)</div>
+                  <div style="font-size:11.5px;color:var(--ink-faint);font-weight:normal;">Importa o arquivo e sincroniza imediatamente com a nuvem</div>
+                </div>
+                <input type="file" id="cloudInputRestoreFile" accept=".json" style="display:none;">
+              </label>
+
+              <button class="btn btn-secondary" id="cloudBtnResetAllView" type="button" style="justify-content:flex-start;width:100%;padding:12px 14px;color:#dc2626;border-color:rgba(220,38,38,0.3);background:rgba(254,242,242,0.6);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                <div style="text-align:left;">
+                  <div style="font-weight:600;">Limpar Todos os Registros (Base Limpa)</div>
+                  <div style="font-size:11.5px;color:#991b1b;font-weight:normal;">Zera inventário, peças, usuários e notas para iniciar novo preenchimento</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grade de Estatísticas da Nuvem -->
+        <h3 style="font-size:15px;margin-bottom:12px;">Registros Integrados na Nuvem Municipal</h3>
+        <div class="cloud-stat-grid">
+          <div class="cloud-stat-card">
+            <div class="cloud-stat-header">
+              <span>Equipamentos no Inventário</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            </div>
+            <div class="cloud-stat-num" id="cloudStatInv">--</div>
+            <div class="cloud-stat-sub">Sincronizado na nuvem</div>
+          </div>
+
+          <div class="cloud-stat-card">
+            <div class="cloud-stat-header">
+              <span>Peças</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+            </div>
+            <div class="cloud-stat-num" id="cloudStatPecas">--</div>
+            <div class="cloud-stat-sub">Almoxarifado TI</div>
+          </div>
+
+          <div class="cloud-stat-card">
+            <div class="cloud-stat-header">
+              <span>Equipe & Usuários</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="cloud-stat-num" id="cloudStatOp">--</div>
+            <div class="cloud-stat-sub">Membros cadastrados</div>
+          </div>
+
+          <div class="cloud-stat-card">
+            <div class="cloud-stat-header">
+              <span>Rotinas de Backup</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg>
+            </div>
+            <div class="cloud-stat-num" id="cloudStatBkp">--</div>
+            <div class="cloud-stat-sub">Análises protegidas</div>
+          </div>
+
+          <div class="cloud-stat-card">
+            <div class="cloud-stat-header">
+              <span>Observações & Demandas</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+            </div>
+            <div class="cloud-stat-num" id="cloudStatObs">--</div>
+            <div class="cloud-stat-sub">Vistorias registradas</div>
+          </div>
+
+          <div class="cloud-stat-card">
+            <div class="cloud-stat-header">
+              <span>Tarefas & Checklist TI</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div class="cloud-stat-num" id="cloudStatTar">--</div>
+            <div class="cloud-stat-sub">Atividades de suporte</div>
+          </div>
+        </div>
+
+        <!-- Histórico e Auditoria de Sincronizações -->
+        <div class="panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+            <div>
+              <h2>Histórico de Sincronizações em Nuvem</h2>
+              <p class="panel-sub" style="margin-bottom:0;">Registro de transações e replicação automática</p>
+            </div>
+            <span class="badge green" id="cloudSyncStateBadge">🟢 Operação Normal</span>
+          </div>
+
+          <div class="table-wrap" style="border:1px solid var(--border);">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data e Hora</th>
+                  <th>Tipo</th>
+                  <th>Total de Itens</th>
+                  <th>Detalhes do Envio</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="cloudLogsTableBody">
+                <tr><td colspan="5"><div class="empty-state">Nenhum evento registrado ainda.</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ DRAWER (cadastro/edição) ============ -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <h2 id="drawerTitle">Novo item</h2>
+      <p id="drawerSubtitle">Preencha os dados abaixo</p>
+    </div>
+    <button class="drawer-close" id="drawerClose">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot" id="drawerFoot">
+    <button class="btn btn-secondary" id="drawerCancel">Cancelar</button>
+    <button class="btn btn-primary" id="drawerSave">Salvar</button>
+  </div>
+</aside>
+
+<!-- ============ DRAWER LATERAL DE SINCRONIZAÇÃO EM NUVEM ============ -->
+<div class="cloud-sync-drawer-overlay" id="cloudDrawerOverlay"></div>
+<aside class="cloud-sync-drawer" id="cloudDrawer">
+  <div class="drawer-head" style="background:var(--green-900);color:#fff;border-bottom:none;">
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2">
+          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+        </svg>
+        <h2 style="color:#fff;font-size:18px;">Nuvem Municipal</h2>
+      </div>
+      <p style="color:#DCC4D8;font-size:12px;margin-top:3px;">Google Cloud Firestore em Tempo Real</p>
+    </div>
+    <button class="drawer-close" id="cloudDrawerCloseBtn" style="color:#DCC4D8;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer-body" style="gap:18px;">
+    <!-- Card de status atual -->
+    <div style="background:var(--surface-muted);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:12.5px;color:var(--ink-soft);font-weight:600;">Status do Envio:</span>
+        <span class="badge green" id="cloudDrawerStatusBadge">🟢 Sincronizado</span>
+      </div>
+      <div style="font-size:12px;color:var(--ink-faint);" id="cloudDrawerMessage">Todos os dados locais correspondem à nuvem.</div>
+      <div style="font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--border);padding-top:8px;">
+        Última sincronização: <strong id="cloudDrawerLastTime">--</strong>
+      </div>
+    </div>
+
+    <!-- Toggle da Sincronização Automática -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-weight:600;font-size:13px;color:var(--ink);">Sincronização Automática</div>
+        <div style="font-size:11.5px;color:var(--ink-faint);">Salva alterações automaticamente</div>
+      </div>
+      <label class="cloud-switch" for="cloudDrawerAutoSyncToggle">
+        <input type="checkbox" id="cloudDrawerAutoSyncToggle" checked>
+        <span class="cloud-slider"></span>
+      </label>
+    </div>
+
+    <!-- Ações Imediatas -->
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" id="cloudDrawerSyncNowBtn" style="flex:1;justify-content:center;" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+        Sincronizar Agora
+      </button>
+      <button class="btn btn-secondary" id="cloudDrawerPullBtn" style="flex:1;justify-content:center;" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Puxar da Nuvem
+      </button>
+    </div>
+
+    <!-- Resumo dos Registros -->
+    <div>
+      <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:8px;">Dados Protegidos</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="background:var(--surface-muted);padding:8px 10px;border-radius:6px;font-size:12px;">
+          <span style="color:var(--ink-faint);">Inventário:</span> <strong id="cloudDrawerStatInv">--</strong>
+        </div>
+        <div style="background:var(--surface-muted);padding:8px 10px;border-radius:6px;font-size:12px;">
+          <span style="color:var(--ink-faint);">Peças:</span> <strong id="cloudDrawerStatPecas">--</strong>
+        </div>
+        <div style="background:var(--surface-muted);padding:8px 10px;border-radius:6px;font-size:12px;">
+          <span style="color:var(--ink-faint);">Equipe TI:</span> <strong id="cloudDrawerStatOp">--</strong>
+        </div>
+        <div style="background:var(--surface-muted);padding:8px 10px;border-radius:6px;font-size:12px;">
+          <span style="color:var(--ink-faint);">Backups:</span> <strong id="cloudDrawerStatBkp">--</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Histórico de Envios Recentes -->
+    <div style="flex:1;display:flex;flex-direction:column;min-height:0;">
+      <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:8px;">Últimos Eventos</div>
+      <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;" id="cloudDrawerLogsList">
+        <div style="font-size:11.5px;color:var(--ink-faint);text-align:center;padding:12px;">Nenhum log no momento.</div>
+      </div>
+    </div>
+
+    <!-- Acesso Rápido à Tela Completa -->
+    <div style="display:flex;gap:8px;width:100%;">
+      <button class="btn btn-secondary" id="cloudDrawerOpenFullViewBtn" type="button" style="flex:1;justify-content:center;font-size:12.5px;">
+        Abrir Central da Nuvem
+      </button>
+      <button class="btn btn-secondary" id="cloudDrawerResetBtn" type="button" title="Limpar todos os registros e iniciar base vazia" style="color:#dc2626;border-color:rgba(220,38,38,0.3);padding:8px 12px;font-size:12px;">
+        Zerar Base
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- ============ MODAL DE AUTENTICAÇÃO E CONTAS DE OPERADORES ============ -->
+<div class="auth-modal-overlay" id="authModalOverlay">
+  <div class="auth-modal" id="authModal">
+    <div class="auth-modal-head">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <h2>Usuários e Acessos</h2>
+        </div>
+        <p>Controle de usuários e permissões do sistema.</p>
+      </div>
+      <button class="drawer-close" id="authModalCloseBtn" style="color:#DCC4D8;" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div id="authModalActiveSessionCard" style="background:#f5f4ee;border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="cloud-sync-dot online" style="width:8px;height:8px;"></span>
+        <span style="font-size:12px;color:var(--ink-soft);">Sessão Ativa: <strong id="authModalActiveName" style="color:var(--ink);">Administrador</strong> · <span id="authModalActiveNivel" style="font-weight:600;color:var(--green-700);">Administrador</span></span>
+      </div>
+      <button type="button" class="btn btn-secondary" id="authModalLogoutBtn" style="padding:4px 10px;font-size:11.5px;color:#991b1b;border-color:#fca5a5;">
+        Encerrar Sessão
+      </button>
+    </div>
+
+    <div class="auth-tabs">
+            <button class="auth-tab-btn" id="authTabRegisterBtn" type="button" style="display:none;">Cadastrar Usuário</button>
+      <button class="auth-tab-btn active" id="authTabListBtn" type="button">Equipe Cadastrada</button>
+    </div>
+
+    <!-- ABA 1: LOGIN -->
+    <div class="auth-modal-body" id="authPaneLogin">
+      <form id="authLoginForm" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="authLoginEmail">E-mail ou Usuário</label>
+          <input type="text" id="authLoginEmail" placeholder="Digite seu e-mail ou usuário" required autocomplete="username">
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="authLoginPassword">Senha de Acesso</label>
+          <input type="password" id="authLoginPassword" placeholder="Digite sua senha" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="margin-top:6px;width:100%;justify-content:center;padding:12px;">
+          Entrar no Sistema
+        </button>
+      </form>
+    </div>
+
+    <!-- ABA 2: CADASTRAR NOVO OPERADOR (APENAS ADMINISTRADOR) -->
+    <div class="auth-modal-body" id="authPaneRegister" style="display:none;">
+      <div style="font-size:12px;color:var(--ink-soft);margin-bottom:12px;">Cadastro restrito ao perfil de Administrador:</div>
+      <form id="authRegisterForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="authRegNome">Nome Completo</label>
+          <input type="text" id="authRegNome" placeholder="Ex.: Fernanda Souza" required>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="authRegEmail">E-mail ou Usuário</label>
+          <input type="text" id="authRegEmail" placeholder="Ex.: fernanda.ti@prefeitura.gov.br ou fernanda" required>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="authRegCargo">Cargo / Função</label>
+          <input type="text" id="authRegCargo" placeholder="Ex.: Técnico de TI" required>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="authRegNivel">Nível de Permissão</label>
+          <select id="authRegNivel">
+            <option value="Administrador">Administrador</option>
+            <option value="Estagiário" selected>Estagiário</option>
+          </select>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="authRegPassword">Senha de Acesso</label>
+          <input type="password" id="authRegPassword" placeholder="Defina a senha de acesso" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="margin-top:8px;width:100%;justify-content:center;padding:12px;">
+          Cadastrar Usuário
+        </button>
+      </form>
+    </div>
+
+    <!-- ABA 3: EQUIPE CADASTRADA -->
+    <div class="auth-modal-body" id="authPaneList" style="display:none;padding-bottom:80px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--ink);">Membros da Equipe de TI</div>
+          <div style="font-size:11.5px;color:var(--ink-faint);">Gerencie permissões, edite dados cadastrais ou remova usuários.</div>
+        </div>
+        <button type="button" class="btn btn-secondary" id="authListAddBtn" style="padding:5px 10px;font-size:11.5px;display:none;align-items:center;gap:4px;" title="Cadastrar novo usuário">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          Novo Usuário
+        </button>
+      </div>
+      <div id="authOperatorsListContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <!-- ABA 4: EDITAR CADASTRO DO OPERADOR -->
+    <div class="auth-modal-body" id="authPaneEdit" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-secondary" id="authEditBackBtn" style="padding:4px 9px;font-size:11.5px;display:flex;align-items:center;gap:4px;" title="Voltar à lista de usuários">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+            Voltar
+          </button>
+          <div style="font-size:13px;font-weight:600;color:var(--ink);">Editar Cadastro do Usuário</div>
+        </div>
+        <span id="authEditRoleBadge" class="badge neutral" style="font-size:10.5px;">-</span>
+      </div>
+
+      <form id="authEditForm" style="display:flex;flex-direction:column;gap:12px;">
+        <input type="hidden" id="authEditOpId">
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="authEditNome">Nome Completo</label>
+          <input type="text" id="authEditNome" placeholder="Ex.: Fernanda Souza" required>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="authEditEmail">E-mail Institucional</label>
+            <input type="text" id="authEditEmail" placeholder="nome@prefeitura.gov.br" required>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="authEditUsuario">Usuário (Login)</label>
+            <input type="text" id="authEditUsuario" placeholder="ex.: fernanda" required>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="authEditCargo">Cargo / Função</label>
+            <input type="text" id="authEditCargo" placeholder="Ex.: Técnico de TI" required>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="authEditNivel">Nível de Permissão</label>
+            <select id="authEditNivel">
+              <option value="Administrador">Administrador</option>
+              <option value="Estagiário">Estagiário</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="authEditPassword">Nova Senha de Acesso <span style="font-size:11px;font-weight:normal;color:var(--ink-faint);">(Deixe em branco para manter a senha atual)</span></label>
+          <input type="password" id="authEditPassword" placeholder="Preencha apenas se for redefinir a senha" autocomplete="new-password">
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;margin-top:6px;">
+          <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;padding:11px;">
+            Salvar Alterações
+          </button>
+          <button type="button" class="btn btn-secondary" id="authEditCancelBtn" style="padding:11px 16px;">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO DE OPERADOR -->
+<div class="auth-modal-overlay" id="opDeleteConfirmOverlay" style="z-index:99999;">
+  <div class="auth-modal" style="width:420px;max-width:92%;">
+    <div class="auth-modal-head" style="background:#7f1d1d;padding:16px 20px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fca5a5" stroke-width="2.2">
+          <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+        <h2 style="font-size:17px;color:#fff;margin:0;">Excluir Usuário</h2>
+      </div>
+      <button class="drawer-close" id="opDeleteModalCloseBtn" style="color:#fecaca;" type="button" aria-label="Fechar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div style="padding:20px;background:var(--surface);">
+      <div id="opDeleteConfirmBody" style="font-size:13px;color:var(--ink);line-height:1.5;">
+        <!-- Preenchido dinamicamente -->
+      </div>
+      <div style="font-size:11.5px;color:var(--red-700);background:#fef2f2;border:1px solid #fecaca;border-radius:var(--radius-sm);padding:8px 10px;margin-top:12px;display:flex;align-items:flex-start;gap:6px;">
+        <span>⚠️</span>
+        <span>Esta ação removerá o login, o acesso e as credenciais deste usuário permanentemente da equipe.</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:18px;">
+        <button type="button" class="btn btn-secondary" id="opDeleteCancelBtn" style="padding:8px 14px;font-size:12.5px;">
+          Cancelar
+        </button>
+        <button type="button" class="btn btn-primary" id="opDeleteConfirmBtn" style="background:#b91c1c;border-color:#b91c1c;color:#fff;padding:8px 16px;font-size:12.5px;">
+          Sim, Excluir Usuário
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO DE HISTÓRICO DE MODIFICAÇÃO -->
+<div class="auth-modal-overlay" id="modDeleteConfirmOverlay" style="z-index:999999;display:none;">
+  <div class="auth-modal" style="width:420px;max-width:92%;">
+    <div class="auth-modal-head" style="background:#7f1d1d;padding:16px 20px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fca5a5" stroke-width="2.2">
+          <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+        <h2 style="font-size:17px;color:#fff;margin:0;">Excluir Modificação do Histórico</h2>
+      </div>
+      <button class="drawer-close" id="modDeleteCloseBtn" style="color:#fecaca;" type="button" aria-label="Fechar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div style="padding:20px;background:var(--surface);">
+      <div id="modDeleteConfirmBody" style="font-size:13px;color:var(--ink);line-height:1.5;">
+        Deseja realmente excluir este registro de modificação de peças do histórico do equipamento?
+      </div>
+      <div style="font-size:11.5px;color:var(--red-700);background:#fef2f2;border:1px solid #fecaca;border-radius:var(--radius-sm);padding:8px 10px;margin-top:12px;display:flex;align-items:flex-start;gap:6px;">
+        <span>⚠️</span>
+        <span>Esta alteração removerá o registro permanente do histórico oficial de intervenções deste equipamento.</span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:18px;">
+        <button type="button" class="btn btn-secondary" id="modDeleteCancelBtn" style="padding:8px 14px;font-size:12.5px;">
+          Cancelar
+        </button>
+        <button type="button" class="btn btn-primary" id="modDeleteConfirmBtn" style="background:#b91c1c;border-color:#b91c1c;color:#fff;padding:8px 16px;font-size:12.5px;">
+          Sim, Excluir do Histórico
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/01-dados.js"></script>
+<script src="/js/02-observacoes-dados-e-auth.js"></script>
+<script src="/js/03-helpers-filtros.js"></script>
+<script src="/js/16-paginacao.js"></script>
+<script src="/js/03b-carregar.js"></script>
+<script src="/js/04-inventario.js"></script>
+<script src="/js/05-pecas-usuarios-backups.js"></script>
+<script src="/js/06-observacoes.js"></script>
+<script src="/js/07-dashboard.js"></script>
+<script src="/js/08-formularios.js"></script>
+<script src="/js/09-movimentacao-pecas.js"></script>
+<script src="/js/10-historico-pecas.js"></script>
+<script src="/js/11-navegacao-relatorios.js"></script>
+<script src="/js/12-menu-e-eventos.js"></script>
+<script src="/js/13-cadastro-e-inicio.js"></script>
+<script src="/js/14-nuvem.js"></script>
+<script src="/js/15-importar.js"></script>
+
+</body>
+</html>

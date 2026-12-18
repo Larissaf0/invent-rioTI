@@ -1,0 +1,16 @@
+{
+  "name": "inventario-ti",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "vite": "^8.3.0"
+  },
+  "description": "InventárioTI — gestão de equipamentos de TI"
+}
