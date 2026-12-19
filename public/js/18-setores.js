@@ -20,6 +20,10 @@ function abrirSetores(){
   caixa.innerHTML = `<h2 style="margin:0 0 6px;font-size:20px;">Setores e órgãos</h2>
     <p style="margin:0 0 12px;font-size:13.5px;">Hoje há <strong>${SETORES_DETALHE.length}</strong> setores cadastrados no banco. Para atualizar, importe a planilha (colunas: sigla, nome, superior). Nada é salvo antes da sua confirmação.</p>
     <input type="file" accept=".csv" id="setoresArquivo">
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid #eee;">
+      <p style="margin:0 0 8px;font-size:13px;">Itens importados sem setor (em "A revisar") podem ser reclassificados pela localização e pela secretaria de origem da planilha.</p>
+      <button type="button" class="btn btn-secondary" id="setoresReclassificar">Reclassificar itens "A revisar"</button>
+    </div>
     <div id="setoresPrevia" style="margin-top:12px;"></div>
     <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
       <button type="button" class="btn btn-secondary" id="setoresFechar">Fechar</button>
@@ -27,6 +31,7 @@ function abrirSetores(){
   fundo.appendChild(caixa);
   document.body.appendChild(fundo);
   caixa.querySelector('#setoresFechar').onclick = () => fundo.remove();
+  caixa.querySelector('#setoresReclassificar').onclick = () => reclassificarRevisar(caixa);
   caixa.querySelector('#setoresArquivo').addEventListener('change', async (e) => {
     const arquivo = e.target.files[0];
     if(!arquivo) return;
@@ -83,4 +88,24 @@ function mostrarPreviaSetores(alvo, lista, erros){
     }
   };
   alvo.appendChild(botao);
+}
+
+function reclassificarRevisar(caixa){
+  if(!SETORES_DETALHE.length) return showToast('Importe a lista de setores antes de reclassificar.');
+  let alterados = 0, semInfo = 0;
+  inventario.forEach(item => {
+    if(item.setor !== 'A revisar' || !item.campos) return;
+    const chaves = Object.keys(item.campos);
+    const chaveLocal = chaves.find(k => /setor|localizacao/i.test(semAcento(k)));
+    const chaveOrigem = chaves.find(k => /secretaria origem/i.test(semAcento(k)));
+    const novo = setorSugerido(item.campos[chaveLocal] || '', item.campos[chaveOrigem] || '');
+    if(novo !== 'A revisar'){ item.setor = novo; alterados++; } else semInfo++;
+  });
+  if(alterados) saveAppState();
+  if(typeof FORMS !== 'undefined' && FORMS.inventario) FORMS.inventario.render();
+  const msg = document.createElement('p');
+  msg.style.cssText = 'font-size:13px;margin:8px 0 0;';
+  msg.textContent = `${alterados} itens reclassificados. ${semInfo} continuam em "A revisar" (localização não reconhecida).`;
+  caixa.appendChild(msg);
+  showToast(`${alterados} itens reclassificados.`);
 }

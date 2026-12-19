@@ -32,7 +32,9 @@ const REGRAS_SETOR = [
   [/tribut|contabil|financas|tesouraria/, "SFIN"], [/^administracao$/, "SADM"]
 ];
 function setorSugerido(local, origem){
-  for(const texto of [local, origem]){
+  // A secretaria de origem da planilha tem prioridade; a localização só entra se ela estiver vazia ou não for reconhecida
+  for(const texto of [origem, local]){
+    if(!texto) continue;
     const r = REGRAS_SETOR.find(([re]) => re.test(semAcento(texto)));
     const nome = r && (SETORES_DETALHE.find(d => d.sigla === r[1]) || {}).nome;
     if(nome) return nome;
@@ -158,6 +160,10 @@ function abrirConferencia(){
   titulos.appendChild(resumo);
   topo.appendChild(titulos);
   const ajuda = criarElemento('p', 'margin:6px 0 10px;font-size:12px;color:#6b6070;', 'Edite qualquer campo antes de importar. Linhas em vermelho têm tombamento repetido ou já existente: corrija o número ou marque "Excluir".');
+  if(!SETORES_DETALHE.length){
+    ajuda.textContent = 'Atenção: a lista de setores ainda não está no banco. Sem ela, todas as linhas ficam em "A revisar". Feche esta janela, clique em Setores e importe o arquivo setores-prefeitura.csv.';
+    ajuda.style.color = '#9b1c1c'; ajuda.style.fontWeight = '600';
+  }
   const area = criarElemento('div', 'overflow:auto;border:1px solid #e5e1ea;border-radius:8px;flex:1;min-height:200px;');
   area.id = 'importArea';
   const rodape = criarElemento('div', 'display:flex;justify-content:flex-end;gap:10px;margin-top:14px;');
@@ -180,9 +186,11 @@ function atualizarResumo(){
   document.getElementById('importResumo').textContent =
     `Linhas: ${importacao.linhas.length} · Serão importadas: ${ativos.length - comErro} · Com erro: ${comErro} · Sem tombamento: ${semTomb} · Setor a revisar: ${aRevisar}`;
   const b = document.getElementById('importConfirmar');
-  b.textContent = `Confirmar importação (${ativos.length - comErro})`;
-  b.disabled = (ativos.length - comErro) === 0 || comErro > 0;
-  if(comErro > 0) b.title = 'Corrija ou exclua as linhas com erro antes de importar';
+  b.textContent = comErro > 0 ? `Confirmar importação (${ativos.length - comErro}) — ${comErro} com erro` : `Confirmar importação (${ativos.length})`;
+  b.disabled = (ativos.length - comErro) === 0;
+  const res = document.getElementById('importResumo');
+  res.style.color = comErro > 0 ? '#9b1c1c' : '';
+  res.style.fontWeight = comErro > 0 ? '600' : '';
 }
 
 function desenharTabela(){
@@ -257,7 +265,16 @@ function focarCampo(linha, j){
 
 function confirmarImportacao(fundo){
   const erros = verificarLinhas();
-  if(erros) return showToast('Corrija as linhas com erro antes de importar.');
+  if(erros){
+    const primeiro = importacao.linhas.find(r => !r.excluir && r.erro);
+    showToast(`Não importei: ${erros} linha(s) com tombamento repetido ou já cadastrado. Corrija o número ou marque "Excluir".`);
+    desenharTabela();
+    if(primeiro){
+      const tr = [...document.querySelectorAll('#importArea tr')].find(x => x.firstChild && x.firstChild.textContent === String(primeiro.linha));
+      if(tr){ tr.scrollIntoView({ block: 'center' }); tr.style.outline = '2px solid #9b1c1c'; }
+    }
+    return;
+  }
   const itens = importacao.linhas.filter(r => !r.excluir).map(linhaParaItem);
   const existentes = new Set(inventario.map(i => i.id));
   const novos = itens.filter(i => !existentes.has(i.id));
