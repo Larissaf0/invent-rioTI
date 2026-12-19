@@ -2,8 +2,15 @@
    SISTEMA DE NUVEM & SINCRONIZAÇÃO AUTOMÁTICA
 ===================================================== */
 function ajustarTituloUsuarios(){
+  const est = isEstagiario();
   const t = document.getElementById('authModalTitulo');
-  if(t) t.textContent = isEstagiario() ? 'Meu perfil' : 'Usuários e Acessos';
+  if(t) t.textContent = est ? 'Meu perfil' : 'Usuários e Acessos';
+  const sub = document.getElementById('authModalSub');
+  if(sub) sub.textContent = est ? 'Seus dados e sua sessão.' : 'Controle de usuários e permissões do sistema.';
+  const lt = document.getElementById('authListTitulo');
+  if(lt) lt.textContent = est ? 'Dados do usuário' : 'Membros da Equipe de TI';
+  const ls = document.getElementById('authListSub');
+  if(ls) ls.textContent = est ? 'Seu cadastro no sistema. Para alterar, fale com a administradora.' : 'Gerencie permissões, edite dados cadastrais ou remova usuários.';
 }
 function updateCloudStatsBadges(){
   const invCount = Array.isArray(inventario) ? inventario.length : 0;

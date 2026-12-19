@@ -1,5 +1,5 @@
-/* Importação do CSV do formulário "Inventário e Catalogação de Equipamentos".
-   Antes de gravar, mostra a conferência e só importa quando a pessoa confirma. */
+/* Importação do formulário de inventário.
+   A pessoa confere e edita cada linha antes de confirmar. Os campos são os da própria planilha. */
 
 function lerCSV(t){
   const linhas = []; let l = [], c = '', aspas = false;
@@ -16,7 +16,8 @@ function lerCSV(t){
   return linhas;
 }
 
-// A secretaria citada vale mais que a função ("finanças da educação" = Educação)
+const semAcento = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 // Regras de classificação: palavra encontrada no texto -> sigla do setor (o nome vem do banco)
 const REGRAS_SETOR = [
   [/procon/, "GP-PROCON"], [/procuradoria/, "GP-PG"],
@@ -30,8 +31,7 @@ const REGRAS_SETOR = [
   [/comunicacao/, "GP-CCM"], [/gabinete (do )?prefeito/, "GP"],
   [/tribut|contabil|financas|tesouraria/, "SFIN"], [/^administracao$/, "SADM"]
 ];
-const semAcento = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-function setorDe(local, origem){
+function setorSugerido(local, origem){
   for(const texto of [local, origem]){
     const r = REGRAS_SETOR.find(([re]) => re.test(semAcento(texto)));
     const nome = r && (SETORES_DETALHE.find(d => d.sigla === r[1]) || {}).nome;
@@ -40,117 +40,232 @@ function setorDe(local, origem){
   return 'A revisar';
 }
 
-function converterLinhas(linhas){
-  let semTomb = 0;
-  return linhas.slice(1).filter(x => x.some(v => v.trim())).map((x, k) => {
-    const [carimbo = '', , tomb = '', tipo = '', cap = '', arm = '', ram = '', ddr = '', cpu = '', so = '', estado = '', relato = '', local = '', origem = ''] = x.map(v => v.trim());
-    const patrimonio = tomb || 'SEM-TOMB-' + String(++semTomb).padStart(3, '0');
-    const armazenamento = /^\d+$/.test(cap) ? cap + 'GB' : cap;
-    const memoria = [/^\d+$/.test(ram) ? ram + 'GB' : ram, /^DDR\d/i.test(ddr) ? ddr.toUpperCase() : ''].filter(Boolean).join(' ');
-    const situacao = semAcento(estado + ' ' + relato);
-    const status = /nao (esta )?(em uso|sendo utilizado)|nao utilizado|desligado$/.test(semAcento(relato + ' ' + so + ' ' + local)) ? 'Inativo'
-      : /defeito|inoperante|nao liga/.test(situacao) ? 'Manutenção' : 'Em uso';
-    const obs = [`Local informado: ${local}`, so && `SO: ${so}`, estado && `Estado: ${estado}`, relato && `Relato: ${relato}`,
-      `Importado do formulário (${carimbo})`].filter(Boolean).join(' | ');
-    return {
-      linha: k + 2,
-      semTombamento: !tomb,
-      item: {
-        id: `form-${carimbo}-${patrimonio}`, patrimonio, equipamento: tipo || 'Não informado', setor: setorDe(local, origem),
-        usuario: local, processador: cpu, ram: memoria, tipoArmazenamento: arm, armazenamento, complemento: '—', so,
-        especificacoes: [cpu, memoria, [arm, armazenamento].filter(Boolean).join(' ')].filter(Boolean).join(' / '),
-        status, dataCadastro: carimbo.split(' ')[0], observacoes: obs
-      }
-    };
-  });
+// Acha a coluna pelo nome do cabeçalho da planilha
+function colunaDe(cabecalho, regex){
+  return cabecalho.findIndex(h => regex.test(semAcento(h)));
 }
 
-// Confere a planilha: tombamento único (não repete na planilha nem no inventário)
-function analisarImportacao(linhas){
+function statusSugerido(relato, so, local, estado){
+  const txt = semAcento(relato + ' ' + so + ' ' + local);
+  if(/nao (esta )?(em uso|sendo utilizado)|nao utilizado|desligado$/.test(txt)) return 'Inativo';
+  if(/defeito|inoperante|nao liga/.test(semAcento(estado + ' ' + relato))) return 'Manutenção';
+  return 'Em uso';
+}
+
+const STATUS_OPCOES = ['Em uso', 'Ativo', 'Manutenção', 'Inativo'];
+
+// Estado da conferência: linhas editáveis
+let importacao = null;
+
+function prepararImportacao(linhas){
+  const cab = linhas[0].map(h => h.trim());
+  const col = {
+    tomb: colunaDe(cab, /numero do tombamento|tombamento$/),
+    tipo: colunaDe(cab, /tipo de equipamento/),
+    cap: colunaDe(cab, /capacidade/),
+    tipoArm: colunaDe(cab, /tipo de armazenamento/),
+    ram: colunaDe(cab, /^memoria ram$/),
+    ddr: colunaDe(cab, /tipo de memoria/),
+    cpu: colunaDe(cab, /processador/),
+    so: colunaDe(cab, /sistema operacional/),
+    estado: colunaDe(cab, /estado de conservacao/),
+    relato: colunaDe(cab, /informacoes relatadas/),
+    local: colunaDe(cab, /setor|localizacao/),
+    origem: colunaDe(cab, /secretaria origem/)
+  };
   const existentes = new Set(inventario.map(i => String(i.patrimonio).trim()));
+  const linhasImp = linhas.slice(1).filter(x => x.some(v => String(v).trim())).map((x, k) => {
+    const celulas = cab.map((_, j) => String(x[j] || '').trim());
+    const local = col.local >= 0 ? celulas[col.local] : '';
+    const origem = col.origem >= 0 ? celulas[col.origem] : '';
+    const so = col.so >= 0 ? celulas[col.so] : '';
+    const estado = col.estado >= 0 ? celulas[col.estado] : '';
+    const relato = col.relato >= 0 ? celulas[col.relato] : '';
+    return {
+      linha: k + 2, celulas, col,
+      setor: setorSugerido(local, origem),
+      status: statusSugerido(relato, so, local, estado),
+      excluir: false
+    };
+  });
+  importacao = { cab, col, linhas: linhasImp, existentes };
+}
+
+// Tombamento: não pode repetir entre as linhas que serão importadas nem existir no inventário
+function verificarLinhas(){
   const vistos = new Map();
-  const aceitos = [], ignorados = [];
-  for(const r of converterLinhas(linhas)){
-    const p = r.item.patrimonio;
-    if(!r.semTombamento){
-      if(existentes.has(p)){ ignorados.push({ ...r, motivo: 'Tombamento já cadastrado no inventário' }); continue; }
-      if(vistos.has(p)){ ignorados.push({ ...r, motivo: `Tombamento repetido na planilha (igual à linha ${vistos.get(p)})` }); continue; }
-      vistos.set(p, r.linha);
-    }
-    aceitos.push(r);
-  }
+  const erros = new Map();
+  importacao.linhas.forEach(r => {
+    r.erro = '';
+    if(r.excluir) return;
+    const tomb = importacao.col.tomb >= 0 ? r.celulas[importacao.col.tomb] : '';
+    if(!tomb){ r.aviso = 'Sem tombamento (código gerado)'; return; }
+    r.aviso = '';
+    if(importacao.existentes.has(tomb)) r.erro = 'Tombamento já existe no inventário';
+    else if(vistos.has(tomb)) { r.erro = `Repetido (igual à linha ${vistos.get(tomb)})`; erros.set(tomb, true); }
+    else vistos.set(tomb, r.linha);
+  });
+  importacao.linhas.forEach(r => { if(!r.excluir && r.erro === '' && r.celulas[importacao.col.tomb] && erros.has(r.celulas[importacao.col.tomb])) r.erro = 'Repetido com outra linha'; });
+  return importacao.linhas.filter(r => !r.excluir && r.erro).length;
+}
+
+function linhaParaItem(r){
+  const c = r.celulas, col = r.col;
+  const pat = (col.tomb >= 0 && c[col.tomb]) || ('SEM-TOMB-' + String(r.linha).padStart(4, '0'));
+  const carimbo = c[0] || '';
+  const v = (i) => (i >= 0 ? c[i] : '');
+  const armazenamento = /^\d+$/.test(v(col.cap)) ? v(col.cap) + 'GB' : v(col.cap);
+  const memoria = [/^\d+$/.test(v(col.ram)) ? v(col.ram) + 'GB' : v(col.ram), /^DDR\d/i.test(v(col.ddr)) ? v(col.ddr).toUpperCase() : ''].filter(Boolean).join(' ');
+  const campos = {};
+  importacao.cab.forEach((h, j) => { campos[h] = c[j]; });
   return {
-    total: aceitos.length + ignorados.length, aceitos, ignorados,
-    semTomb: aceitos.filter(r => r.semTombamento).length,
-    aRevisar: aceitos.filter(r => r.item.setor === 'A revisar').length
+    id: `form-${carimbo}-${pat}`.replace(/[\/\s]/g, '_'),
+    patrimonio: pat,
+    equipamento: v(col.tipo) || 'Não informado',
+    setor: r.setor,
+    usuario: '',
+    processador: v(col.cpu),
+    ram: memoria,
+    tipoArmazenamento: v(col.tipoArm),
+    armazenamento,
+    complemento: '—',
+    so: v(col.so),
+    especificacoes: [v(col.cpu), memoria, [v(col.tipoArm), armazenamento].filter(Boolean).join(' ')].filter(Boolean).join(' / '),
+    status: r.status,
+    dataCadastro: carimbo.split(' ')[0],
+    observacoes: [v(col.relato) && `Relato: ${v(col.relato)}`, v(col.estado) && `Estado: ${v(col.estado)}`, v(col.local) && `Localização: ${v(col.local)}`, v(col.origem) && `Origem: ${v(col.origem)}`].filter(Boolean).join(' | '),
+    campos
   };
 }
 
-function celula(tr, texto, estilo){
-  const td = document.createElement('td');
-  td.textContent = texto ?? '';
-  td.style.cssText = 'padding:6px 8px;border-bottom:1px solid #eee;font-size:12.5px;vertical-align:top;' + (estilo || '');
-  tr.appendChild(td);
-}
-function tabela(cabecalhos, linhas){
-  const t = document.createElement('table');
-  t.style.cssText = 'width:100%;border-collapse:collapse;margin-top:8px;';
-  const thead = document.createElement('tr');
-  cabecalhos.forEach(h => { const th = document.createElement('th'); th.textContent = h; th.style.cssText = 'text-align:left;padding:6px 8px;background:#f4f2f6;font-size:12px;'; thead.appendChild(th); });
-  t.appendChild(thead);
-  linhas.forEach(cols => { const tr = document.createElement('tr'); cols.forEach(c => celula(tr, c[0], c[1])); t.appendChild(tr); });
-  return t;
+function criarElemento(tag, estilo, texto){
+  const el = document.createElement(tag);
+  if(estilo) el.style.cssText = estilo;
+  if(texto !== undefined) el.textContent = texto;
+  return el;
 }
 
-function mostrarConferencia(res, aoConfirmar){
+function abrirConferencia(){
   document.getElementById('importConferencia')?.remove();
-  const fundo = document.createElement('div');
+  const fundo = criarElemento('div', 'position:fixed;inset:0;background:rgba(20,10,25,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;');
   fundo.id = 'importConferencia';
-  fundo.style.cssText = 'position:fixed;inset:0;background:rgba(20,10,25,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
-  const caixa = document.createElement('div');
-  caixa.style.cssText = 'background:#fff;border-radius:12px;max-width:960px;width:100%;max-height:90vh;overflow:auto;padding:22px;font-family:inherit;color:#2a1a2b;';
-
-  const titulo = document.createElement('h2');
-  titulo.textContent = 'Conferir importação';
-  titulo.style.cssText = 'margin:0 0 6px;font-size:20px;';
-  caixa.appendChild(titulo);
-
-  const resumo = document.createElement('p');
-  resumo.style.cssText = 'margin:0 0 12px;font-size:13.5px;line-height:1.6;';
-  resumo.textContent = `Linhas na planilha: ${res.total} · Serão importadas: ${res.aceitos.length} · Ignoradas: ${res.ignorados.length} · Sem tombamento (código gerado): ${res.semTomb} · Setor a revisar: ${res.aRevisar}`;
-  caixa.appendChild(resumo);
-
-  if(res.ignorados.length){
-    const h = document.createElement('h3'); h.textContent = 'Ignoradas (corrigir na planilha e importar de novo)';
-    h.style.cssText = 'margin:14px 0 0;font-size:14px;color:#9b1c1c;';
-    caixa.appendChild(h);
-    caixa.appendChild(tabela(['Linha', 'Tombamento', 'Motivo'],
-      res.ignorados.slice(0, 100).map(r => [[String(r.linha)], [r.item.patrimonio], [r.motivo, 'color:#9b1c1c;']])));
-  }
-
-  const h2 = document.createElement('h3'); h2.textContent = `Prévia dos equipamentos (primeiros ${Math.min(30, res.aceitos.length)})`;
-  h2.style.cssText = 'margin:16px 0 0;font-size:14px;';
-  caixa.appendChild(h2);
-  caixa.appendChild(tabela(['Tombamento', 'Equipamento', 'Setor', 'Usuário', 'Status'],
-    res.aceitos.slice(0, 30).map(r => [
-      [r.item.patrimonio], [r.item.equipamento], [r.item.setor, r.item.setor === 'A revisar' ? 'color:#b45309;font-weight:600;' : ''],
-      [r.item.usuario], [r.item.status]])));
-
-  const botoes = document.createElement('div');
-  botoes.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;margin-top:18px;';
-  const cancelar = document.createElement('button');
-  cancelar.type = 'button'; cancelar.className = 'btn btn-secondary'; cancelar.textContent = 'Cancelar';
+  const caixa = criarElemento('div', 'background:#fff;border-radius:12px;max-width:1100px;width:100%;max-height:92vh;display:flex;flex-direction:column;padding:20px;color:#2a1a2b;');
+  const topo = criarElemento('div', 'display:flex;justify-content:space-between;align-items:flex-start;gap:12px;');
+  const titulos = criarElemento('div');
+  titulos.appendChild(criarElemento('h2', 'margin:0 0 4px;font-size:20px;', 'Conferir importação'));
+  const resumo = criarElemento('p', 'margin:0;font-size:13px;');
+  resumo.id = 'importResumo';
+  titulos.appendChild(resumo);
+  topo.appendChild(titulos);
+  const ajuda = criarElemento('p', 'margin:6px 0 10px;font-size:12px;color:#6b6070;', 'Edite qualquer campo antes de importar. Linhas em vermelho têm tombamento repetido ou já existente: corrija o número ou marque "Excluir".');
+  const area = criarElemento('div', 'overflow:auto;border:1px solid #e5e1ea;border-radius:8px;flex:1;min-height:200px;');
+  area.id = 'importArea';
+  const rodape = criarElemento('div', 'display:flex;justify-content:flex-end;gap:10px;margin-top:14px;');
+  const cancelar = criarElemento('button', '', 'Cancelar'); cancelar.type = 'button'; cancelar.className = 'btn btn-secondary';
   cancelar.onclick = () => fundo.remove();
-  const confirmar = document.createElement('button');
-  confirmar.type = 'button'; confirmar.className = 'btn btn-primary';
-  confirmar.textContent = `Confirmar importação (${res.aceitos.length})`;
-  confirmar.disabled = res.aceitos.length === 0;
-  confirmar.onclick = () => { fundo.remove(); aoConfirmar(); };
-  botoes.append(cancelar, confirmar);
-  caixa.appendChild(botoes);
-
+  const confirmar = criarElemento('button', ''); confirmar.type = 'button'; confirmar.className = 'btn btn-primary'; confirmar.id = 'importConfirmar';
+  confirmar.onclick = () => confirmarImportacao(fundo);
+  rodape.append(cancelar, confirmar);
+  caixa.append(topo, ajuda, area, rodape);
   fundo.appendChild(caixa);
   document.body.appendChild(fundo);
+  desenharTabela();
+}
+
+function atualizarResumo(){
+  const ativos = importacao.linhas.filter(r => !r.excluir);
+  const comErro = ativos.filter(r => r.erro).length;
+  const semTomb = ativos.filter(r => r.aviso).length;
+  const aRevisar = ativos.filter(r => r.setor === 'A revisar').length;
+  document.getElementById('importResumo').textContent =
+    `Linhas: ${importacao.linhas.length} · Serão importadas: ${ativos.length - comErro} · Com erro: ${comErro} · Sem tombamento: ${semTomb} · Setor a revisar: ${aRevisar}`;
+  const b = document.getElementById('importConfirmar');
+  b.textContent = `Confirmar importação (${ativos.length - comErro})`;
+  b.disabled = (ativos.length - comErro) === 0 || comErro > 0;
+  if(comErro > 0) b.title = 'Corrija ou exclua as linhas com erro antes de importar';
+}
+
+function desenharTabela(){
+  const area = document.getElementById('importArea');
+  area.innerHTML = '';
+  verificarLinhas();
+  const t = document.createElement('table');
+  t.style.cssText = 'border-collapse:collapse;font-size:12px;min-width:100%;';
+  const thead = document.createElement('tr');
+  const cabecalhos = ['Linha', ...importacao.cab, 'Setor do sistema', 'Status', 'Situação', 'Excluir'];
+  cabecalhos.forEach(h => {
+    const th = criarElemento('th', 'position:sticky;top:0;background:#f4f2f6;text-align:left;padding:6px;border-bottom:1px solid #ddd;white-space:nowrap;z-index:1;', h);
+    thead.appendChild(th);
+  });
+  t.appendChild(thead);
+  importacao.linhas.forEach(r => {
+    const tr = document.createElement('tr');
+    if(r.excluir) tr.style.opacity = '.4';
+    if(r.erro) tr.style.background = '#fdecec';
+    const td0 = criarElemento('td', 'padding:4px 6px;border-bottom:1px solid #eee;color:#6b6070;', String(r.linha));
+    tr.appendChild(td0);
+    importacao.cab.forEach((h, j) => {
+      const td = criarElemento('td', 'padding:3px 4px;border-bottom:1px solid #eee;');
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.value = r.celulas[j] || '';
+      inp.style.cssText = 'width:150px;padding:3px 5px;border:1px solid #d6d0dc;border-radius:5px;font-size:12px;';
+      inp.addEventListener('input', () => { r.celulas[j] = inp.value.trim(); desenharTabela(); focarCampo(r.linha, j); });
+      td.appendChild(inp); tr.appendChild(td);
+    });
+    const tdSetor = criarElemento('td', 'padding:3px 4px;border-bottom:1px solid #eee;');
+    const selSetor = document.createElement('select');
+    selSetor.style.cssText = 'width:200px;padding:3px;font-size:12px;';
+    const opcoes = (typeof SETORES !== 'undefined' && SETORES.length) ? SETORES : ['A revisar'];
+    opcoes.forEach(s => { const o = criarElemento('option', '', s); o.value = s; selSetor.appendChild(o); });
+    selSetor.value = r.setor;
+    selSetor.addEventListener('change', () => { r.setor = selSetor.value; atualizarResumo(); });
+    tdSetor.appendChild(selSetor); tr.appendChild(tdSetor);
+    const tdStatus = criarElemento('td', 'padding:3px 4px;border-bottom:1px solid #eee;');
+    const selStatus = document.createElement('select');
+    selStatus.style.cssText = 'padding:3px;font-size:12px;';
+    STATUS_OPCOES.forEach(s => { const o = criarElemento('option', '', s); o.value = s; selStatus.appendChild(o); });
+    selStatus.value = r.status;
+    selStatus.addEventListener('change', () => { r.status = selStatus.value; });
+    tdStatus.appendChild(selStatus); tr.appendChild(tdStatus);
+    const tdSit = criarElemento('td', 'padding:4px 6px;border-bottom:1px solid #eee;white-space:nowrap;');
+    if(r.excluir) tdSit.textContent = 'Excluída';
+    else if(r.erro) { tdSit.textContent = r.erro; tdSit.style.color = '#9b1c1c'; tdSit.style.fontWeight = '600'; }
+    else if(r.aviso) { tdSit.textContent = r.aviso; tdSit.style.color = '#8a6100'; }
+    else tdSit.textContent = 'OK';
+    tr.appendChild(tdSit);
+    const tdEx = criarElemento('td', 'padding:4px 6px;border-bottom:1px solid #eee;text-align:center;');
+    const chk = document.createElement('input'); chk.type = 'checkbox'; chk.checked = r.excluir;
+    chk.addEventListener('change', () => { r.excluir = chk.checked; desenharTabela(); });
+    tdEx.appendChild(chk); tr.appendChild(tdEx);
+    t.appendChild(tr);
+  });
+  area.appendChild(t);
+  atualizarResumo();
+}
+
+// Mantém o foco no campo que a pessoa está digitando ao redesenhar a tabela
+function focarCampo(linha, j){
+  requestAnimationFrame(() => {
+    const trs = document.querySelectorAll('#importArea tr');
+    const idx = importacao.linhas.findIndex(r => r.linha === linha);
+    if(idx < 0 || !trs[idx + 1]) return;
+    const inputs = trs[idx + 1].querySelectorAll('input[type="text"]');
+    const alvo = inputs[j];
+    if(alvo){ alvo.focus(); const n = alvo.value.length; alvo.setSelectionRange(n, n); }
+  });
+}
+
+function confirmarImportacao(fundo){
+  const erros = verificarLinhas();
+  if(erros) return showToast('Corrija as linhas com erro antes de importar.');
+  const itens = importacao.linhas.filter(r => !r.excluir).map(linhaParaItem);
+  const existentes = new Set(inventario.map(i => i.id));
+  const novos = itens.filter(i => !existentes.has(i.id));
+  inventario.push(...novos);
+  saveAppState();
+  fundo.remove();
+  FORMS.inventario.render();
+  showToast(`${novos.length} equipamentos importados.`);
 }
 
 (function(){
@@ -169,15 +284,8 @@ function mostrarConferencia(res, aoConfirmar){
     const arquivo = campo.files[0]; campo.value = '';
     if(!arquivo) return;
     const linhas = lerCSV(await arquivo.text());
-    if(!/tombamento/i.test((linhas[0] || []).join())) return showToast('Essa planilha não é a do formulário de inventário.');
-    const res = analisarImportacao(linhas);
-    mostrarConferencia(res, () => {
-      const existentes = new Set(inventario.map(i => i.id));
-      const novos = res.aceitos.map(r => r.item).filter(i => !existentes.has(i.id));
-      inventario.push(...novos);
-      saveAppState();
-      FORMS.inventario.render();
-      showToast(`${novos.length} equipamentos importados.`);
-    });
+    if(!linhas.length || !/tombamento/i.test(linhas[0].join())) return showToast('Essa planilha não é a do formulário de inventário.');
+    prepararImportacao(linhas);
+    abrirConferencia();
   });
 })();
