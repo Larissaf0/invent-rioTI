@@ -450,7 +450,9 @@ window.handleLoginGateSubmit = async function(e){
       return false;
     }
 
-    const resultado = await window.FB.entrar(found.email || loginUser, pass);
+    // Usa o e-mail digitado (se for e-mail); senão, o e-mail cadastrado no sistema
+    const emailLogin = loginUser.includes('@') ? loginUser : (found.email || loginUser);
+    const resultado = await window.FB.entrar(emailLogin, pass);
     if(!resultado.ok){
       showLoginError(resultado.motivo === 'senha'
         ? "Senha incorreta. Verifique suas credenciais de acesso."

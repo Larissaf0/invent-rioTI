@@ -117,6 +117,13 @@
         return { ok: false, motivo: invalido.includes(e.code) ? 'senha' : 'sem-conexao' };
       }
     },
+    async recuperarSenha(email) {
+      if (!(await pronto) || !SDK) return { ok: false };
+      try {
+        await SDK.A.sendPasswordResetEmail(SDK.auth, email);
+      } catch(e) { /* não revela se o e-mail existe */ }
+      return { ok: true };
+    },
     async sair() {
       if (SDK) { try { await SDK.A.signOut(SDK.auth); } catch(e) {} }
       ultimo = {};
@@ -146,4 +153,27 @@
     sincronizar(mapa) { if(!sessaoPronta) return Promise.resolve(false); return sincronizar(mapa || estadoAtual()); },
     estadoAtual
   };
+
+  // Link "Esqueci minha senha" embaixo do campo de senha da tela de login
+  function adicionarEsqueciSenha() {
+    const senha = document.getElementById('loginGatePassword');
+    if (!senha || document.getElementById('linkEsqueciSenha')) return;
+    const link = document.createElement('a');
+    link.id = 'linkEsqueciSenha';
+    link.href = '#';
+    link.textContent = 'Esqueci minha senha';
+    link.style.cssText = 'display:inline-block;margin-top:8px;font-size:12px;color:#4A1450;text-decoration:underline;cursor:pointer;';
+    link.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const email = (document.getElementById('loginGateEmail')?.value || '').trim();
+      const msg = email
+        ? 'Se este e-mail estiver cadastrado, você vai receber o link para criar uma nova senha. Verifique também a caixa de spam.'
+        : 'Digite seu e-mail no campo acima e clique em "Esqueci minha senha".';
+      if (email) await window.FB.recuperarSenha(email);
+      if (typeof showToast === 'function') showToast(msg); else alert(msg);
+    });
+    senha.insertAdjacentElement('afterend', link);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', adicionarEsqueciSenha);
+  else adicionarEsqueciSenha();
 })();
