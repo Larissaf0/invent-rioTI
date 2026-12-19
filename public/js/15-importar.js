@@ -285,18 +285,15 @@ function confirmarImportacao(fundo){
   showToast(`${novos.length} equipamentos importados.`);
 }
 
+// Campo de arquivo escondido; a ação fica na aba Banco de Dados
 (function(){
-  const novo = document.querySelector('[data-new="inventario"]');
-  if(!novo) return;
-  const botao = document.createElement('button');
-  botao.type = 'button'; botao.className = 'btn'; botao.id = 'btnImportarCSV'; botao.textContent = 'Importar planilha (CSV)';
   const campo = document.createElement('input');
   campo.type = 'file'; campo.accept = '.csv'; campo.hidden = true;
-  novo.before(botao, campo);
-  botao.addEventListener('click', () => {
+  document.body.appendChild(campo);
+  window.abrirImportacao = () => {
     if(isVisitor(currentOperator)) return showToast('Modo Visitante: apenas visualização.');
     campo.click();
-  });
+  };
   campo.addEventListener('change', async () => {
     const arquivo = campo.files[0]; campo.value = '';
     if(!arquivo) return;

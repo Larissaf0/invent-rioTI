@@ -647,7 +647,10 @@ function saveAppState(){
   } catch(e){}
 
   if(currentOperator && window.FB){
-    window.FB.sincronizar().catch(e => console.warn('Sincronização falhou:', e));
+    window.FB.sincronizar().catch(e => {
+      console.warn('Sincronização falhou:', e);
+      if(typeof showToast === 'function') showToast('Não foi possível salvar no banco. Verifique a conexão e se a conta é de administradora.');
+    });
   }
   if(currentOperator){
     triggerCloudAutoSync();

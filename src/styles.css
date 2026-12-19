@@ -3207,3 +3207,5 @@ body.perfil-estagiario [data-delete-op],
 body.perfil-estagiario .op-menu-btn { display: none !important; }
 
 body.perfil-estagiario .op-dots-btn, body.perfil-estagiario .op-menu { display: none !important; }
+
+body.perfil-estagiario [data-view="banco"], body.perfil-estagiario #view-banco { display: none !important; }

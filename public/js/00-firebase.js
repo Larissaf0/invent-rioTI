@@ -1,13 +1,15 @@
 /* Ligação com o Firebase: login (Authentication) e dados (Firestore).
    Cada item de cada lista vira um documento separado. */
 (function(){
+  // Os valores vêm de variáveis de ambiente no momento do build (ver vite.config.ts).
+  // Nenhuma chave fica escrita neste arquivo.
   const CONFIG = {
-    apiKey: "AIzaSyAzdaVdWf3oVhjnvsD0XKR2kAizDxjT52Q",
-    authDomain: "inventarioti-d390b.firebaseapp.com",
-    projectId: "inventarioti-d390b",
-    storageBucket: "inventarioti-d390b.firebasestorage.app",
-    messagingSenderId: "488822491548",
-    appId: "1:488822491548:web:9f10bca2a52051932ce059"
+    apiKey: "__FIREBASE_API_KEY__",
+    authDomain: "__FIREBASE_AUTH_DOMAIN__",
+    projectId: "__FIREBASE_PROJECT_ID__",
+    storageBucket: "__FIREBASE_STORAGE_BUCKET__",
+    messagingSenderId: "__FIREBASE_MESSAGING_SENDER_ID__",
+    appId: "__FIREBASE_APP_ID__"
   };
   const VERSAO = "10.14.1";
   const COLECOES = ['inventario','pecas','observacoes','backups','tarefas','notas','secretarias','usuarios'];

@@ -9,6 +9,7 @@ const pageMeta = {
   backups:{title:"Backups por Equipamento", sub:"Análise de necessidade de backup por risco de perda de informação vinculada ao inventário"},
   observacoes:{title:"Central de Observações", sub:"Anotações técnicas, pendências e manutenções com organização flexível"},
   relatorios:{title:"Relatórios", sub:"Emissão de relatórios consolidados por período e dados selecionados"},
+  banco:{title:"Banco de Dados", sub:"Importação, backup e zeragem dos dados do sistema"},
   nuvem:{title:"Nuvem & Sincronização Automática", sub:"Sincronização bidirecional em tempo real com Google Cloud Firestore"}
 };
 
@@ -1148,7 +1149,7 @@ function voltarPagina(){
 }
 
 function switchView(view){
-  if(view === 'nuvem' && isEstagiario()) view = 'dashboard';
+  if((view === 'nuvem' || view === 'banco') && isEstagiario()) view = 'dashboard';
   if(!voltandoView && view !== viewAtual){ HISTORICO_VIEWS.push(viewAtual); if(HISTORICO_VIEWS.length > 30) HISTORICO_VIEWS.shift(); }
   viewAtual = view;
   atualizarBotaoVoltar();
