@@ -1,6 +1,5 @@
 /* Importação do CSV do formulário "Inventário e Catalogação de Equipamentos".
    Antes de gravar, mostra a conferência e só importa quando a pessoa confirma. */
-if(!SETORES.includes('A revisar')) SETORES.push('A revisar');
 
 function lerCSV(t){
   const linhas = []; let l = [], c = '', aspas = false;
@@ -18,28 +17,25 @@ function lerCSV(t){
 }
 
 // A secretaria citada vale mais que a função ("finanças da educação" = Educação)
+// Regras de classificação: palavra encontrada no texto -> sigla do setor (o nome vem do banco)
 const REGRAS_SETOR = [
-  [/procon/, "PROCON"], [/procuradoria/, "Procuradoria-Geral do Município"],
-  [/saude|ubs|\btfd\b|farmacia|epidemi|regulacao/, "Sec. Municipal de Saúde"],
-  [/educa|seduc|ensino|merenda|comcreche|alfabetiza/, "Sec. de Educação"],
-  [/rural|recursos hidricos|incra/, "Sec. de Desenvolvimento Rural"],
-  [/social|bolsa familia|crianca feliz|convivencia/, "Sec. de Desenvolvimento Social"],
-  [/cultura|esporte/, "Sec. de Cultura e Esporte"],
-  [/obras/, "Sec. de Desenvolvimento Urbano e Obras"],
-  [/servicos publicos/, "Sec. de Serviços Públicos"],
-  [/planejamento|meio ambiente/, "Sec. de Planejamento e Meio Ambiente"],
-  [/ciencia/, "Sec. de Desenvolvimento Econômico, Ciência e Tecnologia"],
-  [/controladoria/, "Controladoria e Controle Interno"],
-  [/juventude/, "Coord. Municipal da Juventude"], [/mulher/, "Coord. Municipal da Mulher"],
-  [/comunicacao/, "Sec. de Comunicação"], [/gabinete (do )?prefeito/, "Gabinete do Prefeito"],
-  [/tribut|contabil|financas|tesouraria/, "Sec. de Finanças"],
-  [/^administracao$/, "Sec. de Administração"]
+  [/procon/, "GP-PROCON"], [/procuradoria/, "GP-PG"],
+  [/saude|ubs|\btfd\b|farmacia|epidemi|regulacao/, "SSAU"],
+  [/educa|seduc|ensino|merenda|comcreche|alfabetiza/, "SEDUC"],
+  [/rural|recursos hidricos|incra/, "SDR"],
+  [/social|bolsa familia|crianca feliz|convivencia/, "SDS"],
+  [/cultura|esporte/, "SCE"], [/obras/, "SDUO"], [/servicos publicos/, "SSP"],
+  [/planejamento|meio ambiente/, "SPMA"], [/ciencia/, "SDECT"],
+  [/controladoria/, "GP-UCI"], [/juventude/, "GP-CJUV"], [/mulher/, "GP-CMUL"],
+  [/comunicacao/, "GP-CCM"], [/gabinete (do )?prefeito/, "GP"],
+  [/tribut|contabil|financas|tesouraria/, "SFIN"], [/^administracao$/, "SADM"]
 ];
 const semAcento = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function setorDe(local, origem){
   for(const texto of [local, origem]){
     const r = REGRAS_SETOR.find(([re]) => re.test(semAcento(texto)));
-    if(r) return r[1];
+    const nome = r && (SETORES_DETALHE.find(d => d.sigla === r[1]) || {}).nome;
+    if(nome) return nome;
   }
   return 'A revisar';
 }

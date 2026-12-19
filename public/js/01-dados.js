@@ -4,51 +4,20 @@
 /* =====================================================
    ESTRUTURA DE SECRETARIAS E ÓRGÃOS MUNICIPAIS
 ===================================================== */
-const SECRETARIAS_LISTA = [
-  { nome: "Sec. de Administração", sigla: "SADM" },
-  { nome: "Sec. de Comunicação", sigla: "GP-CCM" },
-  { nome: "Sec. de Cultura e Esporte", sigla: "SCE" },
-  { nome: "Sec. de Desenvolvimento Econômico, Ciência e Tecnologia", sigla: "SDECT" },
-  { nome: "Sec. de Desenvolvimento Rural", sigla: "SDR" },
-  { nome: "Sec. de Desenvolvimento Social", sigla: "SDS" },
-  { nome: "Sec. de Educação", sigla: "SEDUC" },
-  { nome: "Sec. de Finanças", sigla: "SFIN" },
-  { nome: "Sec. de Desenvolvimento Urbano e Obras", sigla: "SDUO" },
-  { nome: "Sec. de Planejamento e Meio Ambiente", sigla: "SPMA" },
-  { nome: "Sec. Municipal de Saúde", sigla: "SSAU" },
-  { nome: "Sec. de Serviços Públicos", sigla: "SSP" },
-  { nome: "Gabinete do Prefeito", sigla: "GP" },
-  { nome: "Controladoria e Controle Interno", sigla: "UCI" },
-  { nome: "Procuradoria-Geral do Município", sigla: "PG" },
-  { nome: "Coord. Municipal da Juventude", sigla: "CJUV" },
-  { nome: "Coord. Municipal da Mulher", sigla: "CMUL" },
-  { nome: "Fundo Previdenciário dos Servidores Municipais", sigla: "FUNPREV" },
-  { nome: "PROCON", sigla: "PROCON" }
-];
+/* Setores e órgãos: carregados do banco de dados (coleção "setores") ao entrar no sistema */
+let SETORES_DETALHE = [];   // [{sigla, nome, superior}]
+let SETORES = [];           // nomes exibidos nos menus
+let SECRETARIAS_SIGLAS = {}; // nome -> sigla
 
-const SECRETARIAS_SIGLAS = {
-  "Sec. de Administração": "SADM",
-  "Sec. de Comunicação": "GP-CCM",
-  "Sec. de Cultura e Esporte": "SCE",
-  "Sec. de Desenvolvimento Econômico, Ciência e Tecnologia": "SDECT",
-  "Sec. de Desenvolvimento Rural": "SDR",
-  "Sec. de Desenvolvimento Social": "SDS",
-  "Sec. de Educação": "SEDUC",
-  "Sec. de Finanças": "SFIN",
-  "Sec. de Desenvolvimento Urbano e Obras": "SDUO",
-  "Sec. de Planejamento e Meio Ambiente": "SPMA",
-  "Sec. Municipal de Saúde": "SSAU",
-  "Sec. de Serviços Públicos": "SSP",
-  "Gabinete do Prefeito": "GP",
-  "Controladoria e Controle Interno": "UCI",
-  "Procuradoria-Geral do Município": "PG",
-  "Coord. Municipal da Juventude": "CJUV",
-  "Coord. Municipal da Mulher": "CMUL",
-  "Fundo Previdenciário dos Servidores Municipais": "FUNPREV",
-  "PROCON": "PROCON"
-};
-
-const SETORES = SECRETARIAS_LISTA.map(s => s.nome);
+function definirSetores(lista){
+  SETORES_DETALHE = (lista || []).filter(s => s && s.nome && s.sigla)
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  SECRETARIAS_SIGLAS = {};
+  SETORES_DETALHE.forEach(s => { SECRETARIAS_SIGLAS[s.nome] = s.sigla; });
+  SETORES = SETORES_DETALHE.map(s => s.nome);
+  if(!SETORES.includes('A revisar')) SETORES.push('A revisar');
+  if(typeof preencherListasSetores === 'function') preencherListasSetores();
+}
 
 function formatSecretariaNome(nome){
   if(!nome) return "";
@@ -59,34 +28,22 @@ function formatSecretariaNome(nome){
   return s;
 }
 
+// Chave de comparação: ignora prefixos (Sec., Secretaria, Coord., de, da...) e acentos
+function chaveSetor(s){
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/\b(secretaria|sec|coordenadoria|coord|coordenaria|diretoria|de|da|do|das|dos|e)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
 function normalizeSetor(s){
-  if(!s) return "Sec. de Administração";
-  let str = formatSecretariaNome(String(s).trim());
-  if(SETORES.includes(str)) return str;
-  for(const [nome, sigla] of Object.entries(SECRETARIAS_SIGLAS)){
-    if(str.toUpperCase() === sigla.toUpperCase() || str.toUpperCase() === nome.toUpperCase()) return nome;
-  }
-  const lower = str.toLowerCase();
-  if(lower.includes("administra") || lower === "sadm") return "Sec. de Administração";
-  if(lower.includes("comunica") || lower === "gp-ccm") return "Sec. de Comunicação";
-  if(lower.includes("cultura") || lower.includes("esporte") || lower === "sce") return "Sec. de Cultura e Esporte";
-  if(lower.includes("econôm") || lower.includes("ciência") || lower.includes("tecnologia") || lower === "sdect") return "Sec. de Desenvolvimento Econômico, Ciência e Tecnologia";
-  if(lower.includes("rural") || lower.includes("agricultura") || lower === "sdr") return "Sec. de Desenvolvimento Rural";
-  if(lower.includes("assistência") || lower.includes("social") || lower === "sds") return "Sec. de Desenvolvimento Social";
-  if(lower.includes("educa") || lower === "seduc") return "Sec. de Educação";
-  if(lower.includes("tribut") || lower.includes("finan") || lower.includes("arrecada") || lower === "sfin") return "Sec. de Finanças";
-  if(lower.includes("obras") || lower.includes("urbano") || lower === "sduo") return "Sec. de Desenvolvimento Urbano e Obras";
-  if(lower.includes("serviços públicos") || lower.includes("servicos publicos") || lower === "ssp") return "Sec. de Serviços Públicos";
-  if(lower.includes("planeja") || lower.includes("meio ambiente") || lower === "spma") return "Sec. de Planejamento e Meio Ambiente";
-  if(lower.includes("saúde") || lower.includes("saude") || lower === "ssau") return "Sec. Municipal de Saúde";
-  if(lower.includes("gabinete") || lower.includes("prefeito") || lower === "gp") return "Gabinete do Prefeito";
-  if(lower.includes("controladoria") || lower.includes("controle interno") || lower === "uci") return "Controladoria e Controle Interno";
-  if(lower.includes("procuradoria") || lower === "pg") return "Procuradoria-Geral do Município";
-  if(lower.includes("juventude") || lower === "cjuv") return "Coord. Municipal da Juventude";
-  if(lower.includes("mulher") || lower === "cmul") return "Coord. Municipal da Mulher";
-  if(lower.includes("funpressal") || lower.includes("funprev") || lower.includes("previdenciário") || lower.includes("previdencia")) return "Fundo Previdenciário dos Servidores Municipais";
-  if(lower.includes("procon")) return "PROCON";
-  return str;
+  const bruto = formatSecretariaNome(String(s || '').trim());
+  if(!bruto) return '';
+  if(SETORES.includes(bruto)) return bruto;
+  const porSigla = SETORES_DETALHE.find(d => d.sigla.toUpperCase() === bruto.toUpperCase());
+  if(porSigla) return porSigla.nome;
+  const chave = chaveSetor(bruto);
+  const porNome = SETORES_DETALHE.find(d => chaveSetor(d.nome) === chave);
+  return porNome ? porNome.nome : bruto;
 }
 
 /* Predefinições de Hardware (selecionáveis ou expansíveis pelo usuário, estilo planilha) */

@@ -41,6 +41,12 @@ service cloud.firestore {
     match /secretarias/{id}  { allow read: if signedIn(); allow create, update: if signedIn() && docValido(); allow delete: if isAdmin(); }
     match /usuarios/{id}     { allow read: if signedIn(); allow create, update: if signedIn() && docValido(); allow delete: if isAdmin(); }
 
+    // Setores e órgãos: todos leem; só admin cadastra e altera
+    match /setores/{id} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin() && request.resource.data.keys().hasOnly(['dados']);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

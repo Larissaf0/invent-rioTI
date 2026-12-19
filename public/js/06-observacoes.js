@@ -584,27 +584,7 @@ function renderSubtabNotas(){
 }
 
 /* --- SUB-ABA 3: ANOTAÇÕES POR SECRETARIA --- */
-const SEC_DESCRIPTIONS = {
-  "Sec. de Administração": "Abriga o CPD central, servidores locais e switches principais. Coordena RH, folha e patrimônio municipal.",
-  "Sec. de Comunicação": "Gestão do portal oficial, assessoria de imprensa, transmissões ao vivo e equipamentos multimídia.",
-  "Sec. de Cultura e Esporte": "Coordenação de eventos culturais, praças esportivas, eventos cívicos e cadastros de projetos comunitários.",
-  "Sec. de Desenvolvimento Econômico, Ciência e Tecnologia": "Fomento ao comércio local, atração de investimentos, Sala do Empreendedor e inovação tecnológica.",
-  "Sec. de Desenvolvimento Rural": "Apoio ao produtor rural, patrulha mecanizada, poços artesianos e suporte a tablets de campo.",
-  "Sec. de Desenvolvimento Social": "Acessos aos sistemas federais CadÚnico, CRAS, CREAS e atendimento continuado às famílias.",
-  "Sec. de Educação": "Gestão escolar municipal, laboratórios de informática pedagógicos, matrículas e merenda escolar.",
-  "Sec. de Finanças": "Arrecadação, tributos, IPTU, tesouraria, contabilidade e integração bancária SIAFIC/e-Fisco.",
-  "Sec. de Desenvolvimento Urbano e Obras": "Acompanhamento de obras públicas, engenharia, aprovação de plantas e projetos em CAD/BIM.",
-  "Sec. de Planejamento e Meio Ambiente": "Planejamento orçamentário, licenciamento ambiental, mapas urbanos e geoprocessamento.",
-  "Sec. Municipal de Saúde": "Complexo de saúde com prontuário eletrônico e-SUS, farmácia municipal, regulação e postos de saúde.",
-  "Sec. de Serviços Públicos": "Iluminação pública, limpeza urbana, pátio operacional de maquinário e atendimento 156 à população.",
-  "Gabinete do Prefeito": "Despachos executivos, teleconferências com ministérios e suporte de TI prioritário e confidencial.",
-  "Controladoria e Controle Interno": "Auditoria interna, transparência pública, fiscalização de licitações e conformidade com o TCE.",
-  "Procuradoria-Geral do Município": "Processos judiciais eletrônicos (PJe, SAJ), assessoramento jurídico e ampla utilização de tokens A3.",
-  "Coord. Municipal da Juventude": "Programas de inclusão digital para jovens, cursos profissionalizantes de TI e ações juvenis.",
-  "Coord. Municipal da Mulher": "Atendimento e acolhimento especializado com sigilo e segurança rigorosa de registros.",
-  "Fundo Previdenciário dos Servidores Municipais": "Gestão previdenciária própria, concessão de aposentadorias, cálculos atuariais e pensões.",
-  "PROCON": "Defesa do consumidor, conciliação e mediação presencial/online integrada ao SINDEC / ProConsumidor."
-};
+const SEC_DESCRIPTIONS = {}; // descrições dos setores ficam no banco, junto com a lista de setores
 
 function renderSubtabSecretarias(){
   const s = state.obs.secretarias;

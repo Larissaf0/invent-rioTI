@@ -304,7 +304,6 @@ document.getElementById('inv-btn-registrar-mod')?.addEventListener('click', ()=>
 /* =====================================================
    INICIALIZAÇÃO
 ===================================================== */
-fillSelect(document.getElementById('inv-filter-setor'), SETORES, "Todos os setores");
 fillSelect(document.getElementById('inv-filter-status'), ["Em uso","Ativo","Manutenção","Inativo"], "Todos os status");
 populateInvSpecFilters();
 
@@ -312,18 +311,14 @@ fillSelect(document.getElementById('pecas-filter-cat'), PECAS_CATEGORIAS, "Todas
 fillSelect(document.getElementById('pecas-filter-estado'), PECAS_ESTADOS, "Todos os estados");
 
   const usrSetorEl = document.getElementById('usr-filter-setor');
-  if(usrSetorEl) fillSelect(usrSetorEl, SETORES, "Todos os setores");
-  const usrSitEl = document.getElementById('usr-filter-situacao');
+    const usrSitEl = document.getElementById('usr-filter-situacao');
   if(usrSitEl) fillSelect(usrSitEl, ["Ativo","Suspenso","Pendente","Revogado"], "Todas as situações");
 
-  fillSelect(document.getElementById('bkp-filter-setor'), SETORES, "Todos os setores");
-  fillSelect(document.getElementById('bkp-filter-risco'), ["Risco Alto","Risco Médio","Risco Baixo"], "Todos os riscos");
+    fillSelect(document.getElementById('bkp-filter-risco'), ["Risco Alto","Risco Médio","Risco Baixo"], "Todos os riscos");
   fillSelect(document.getElementById('bkp-filter-status'), ["Concluído","Atrasado","Falhou"], "Todos os status");
 
-  fillSelect(document.getElementById('chk-filter-setor'), SETORES, "Todos os setores");
-
-  fillSelect(document.getElementById('rep-filter-setor'), SETORES, "Todos os setores");
-  populateRamReportFilter();
+  
+    populateRamReportFilter();
   fillSelect(document.getElementById('rep-filter-risco'), ["Risco Alto","Risco Médio","Risco Baixo"], "Todos os riscos");
   fillSelect(document.getElementById('rep-filter-pecas-cat'), PECAS_CATEGORIAS, "Todas as categorias");
 
@@ -337,3 +332,10 @@ fillSelect(document.getElementById('pecas-filter-estado'), PECAS_ESTADOS, "Todos
   renderRelatorio();
   initTableDragScroll();
 
+
+function preencherListasSetores(){
+  ['inv-filter-setor', 'usr-filter-setor', 'bkp-filter-setor', 'chk-filter-setor', 'rep-filter-setor'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) fillSelect(el, SETORES, "Todos os setores");
+  });
+}

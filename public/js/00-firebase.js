@@ -52,6 +52,25 @@
     return lista || [];
   }
 
+  async function carregarSetores() {
+    const snap = await SDK.F.getDocs(SDK.F.collection(SDK.db, 'setores'));
+    const lista = [];
+    snap.forEach(d => lista.push(JSON.parse(d.data().dados)));
+    return lista;
+  }
+
+  async function salvarSetores(lista) {
+    const atuais = await SDK.F.getDocs(SDK.F.collection(SDK.db, 'setores'));
+    const novos = new Set(lista.map(s => docId(s.sigla)));
+    for (const s of lista) {
+      await SDK.F.setDoc(SDK.F.doc(SDK.db, 'setores', docId(s.sigla)), { dados: JSON.stringify(s) });
+    }
+    for (const d of atuais.docs) {
+      if (!novos.has(d.id)) await SDK.F.deleteDoc(SDK.F.doc(SDK.db, 'setores', d.id));
+    }
+    return true;
+  }
+
   function estadoAtual() {
     return {
       inventario: assegurarIds(inventario),
@@ -129,9 +148,12 @@
       ultimo = {};
       sessaoPronta = false;
     },
+    carregarSetores() { return carregarSetores(); },
+    salvarSetores(lista) { return salvarSetores(lista); },
     usuarioLogado() { return !!(SDK && SDK.auth.currentUser); },
     // Após o login: se a nuvem já tem dados, usa a nuvem; se estiver vazia, sobe os dados deste navegador.
     async iniciarSessao() {
+      try { definirSetores(await carregarSetores()); } catch(e) { console.error('Setores não carregados:', e); }
       const remoto = await carregarTudo();
       const temRemoto = COLECOES.some(c => remoto[c].length > 0);
       if (temRemoto) {
