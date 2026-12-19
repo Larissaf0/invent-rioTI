@@ -79,9 +79,6 @@
       </form>
     </div>
 
-    <div class="login-footer-text">
-      InventárioTI
-    </div>
   </div>
 </div>
 
@@ -122,11 +119,7 @@
         <span class="nav-text">Observações</span>
       </button>
 
-      <div class="nav-label">Nuvem & Conexão</div>
-      <button class="nav-item" data-view="nuvem" title="Sincronização em Nuvem Automática">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><polyline points="12 12 12 8 10 10"/><polyline points="12 16 12 12 14 14"/></svg>
-        <span class="nav-text">Nuvem & Sincronização</span>
-      </button>
+      
     </nav>
 
     <div class="sidebar-foot">
@@ -895,199 +888,7 @@
         <div class="report-doc" id="reportPreview"></div>
       </section>
 
-      <!-- ============ NUVEM & SINCRONIZAÇÃO AUTOMÁTICA ============ -->
-      <section class="view" id="view-nuvem">
-        <div class="cloud-banner">
-          <div class="cloud-banner-left">
-            <div class="cloud-banner-icon">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-                <path d="M12 13v6M9 16l3-3 3 3"/>
-              </svg>
-            </div>
-            <div>
-              <h2>Central de Nuvem & Sincronização Automática</h2>
-              <p>Replicando inventário, peças, acessos, backups e notas diretamente no Google Cloud Firestore com redundância e tolerância a falhas.</p>
-            </div>
-          </div>
-          <div class="cloud-banner-right">
-            <button class="btn btn-secondary" id="cloudBtnPullView" type="button" style="background:#fff;color:var(--ink);">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Puxar da Nuvem
-            </button>
-            <button class="btn btn-primary" id="cloudBtnSyncNowView" type="button">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
-              Sincronizar Agora
-            </button>
-          </div>
-        </div>
-
-        <!-- Painel de Controle e Status da Nuvem -->
-        <div class="dash-grid" style="margin-bottom:24px;">
-          <div class="panel" style="display:flex;flex-direction:column;gap:16px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-              <div>
-                <h2>Estado da Sincronização</h2>
-                <p class="panel-sub" style="margin-bottom:0;">Configuração de envio contínuo para o banco de dados</p>
-              </div>
-              <label class="cloud-switch-label" for="cloudAutoSyncToggleView">
-                <div class="cloud-switch">
-                  <input type="checkbox" id="cloudAutoSyncToggleView" checked>
-                  <span class="cloud-slider"></span>
-                </div>
-                <span id="cloudAutoSyncLabelView">Automática: Ativada</span>
-              </label>
-            </div>
-
-            <div style="background:var(--surface-muted);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;display:flex;flex-direction:column;gap:8px;">
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;">
-                <span style="color:var(--ink-soft);">Status do cluster:</span>
-                <span class="badge green" id="cloudClusterBadge">Conectado (Firestore Enterprise)</span>
-              </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;">
-                <span style="color:var(--ink-soft);">Última sincronização bem-sucedida:</span>
-                <strong id="cloudLastSyncDetail" style="color:var(--ink);">Hoje às --:--:--</strong>
-              </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;">
-                <span style="color:var(--ink-soft);">Banco de dados ativo:</span>
-                <span style="font-family:monospace;font-size:11.5px;color:var(--green-900);background:var(--green-100);padding:2px 6px;border-radius:4px;">ai-studio-governanadetimun-f9092bb7-144c-4d34-8a43-1cd717d001fd</span>
-              </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;">
-                <span style="color:var(--ink-soft);">Modo Offline / Resiliência:</span>
-                <span style="font-size:12px;color:var(--green-700);font-weight:600;">Ativo (Cache Local Seguro)</span>
-              </div>
-            </div>
-
-            <p style="font-size:12px;color:var(--ink-faint);margin:0;line-height:1.45;">
-              Quando a sincronização automática está ativada, todas as alterações são salvas localmente e enviadas à nuvem em milissegundos através do Firebase Firestore, garantindo disponibilidade mesmo após fechar o navegador.
-            </p>
-          </div>
-
-          <div class="panel" style="display:flex;flex-direction:column;gap:14px;">
-            <h2>Exportação e Cópia de Segurança</h2>
-            <p class="panel-sub" style="margin-bottom:8px;">Gere backups locais em formato JSON ou restaure arquivos anteriores.</p>
-
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              <button class="btn btn-secondary" id="cloudBtnDownloadBackup" type="button" style="justify-content:flex-start;width:100%;padding:12px 14px;">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <div style="text-align:left;">
-                  <div style="font-weight:600;">Baixar Snapshot Completo (.JSON)</div>
-                  <div style="font-size:11.5px;color:var(--ink-faint);font-weight:normal;">Download com todos os itens, peças, backups e notas</div>
-                </div>
-              </button>
-
-              <label class="btn btn-secondary" style="justify-content:flex-start;width:100%;padding:12px 14px;cursor:pointer;">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <div style="text-align:left;">
-                  <div style="font-weight:600;">Restaurar Arquivo de Backup (.JSON)</div>
-                  <div style="font-size:11.5px;color:var(--ink-faint);font-weight:normal;">Importa o arquivo e sincroniza imediatamente com a nuvem</div>
-                </div>
-                <input type="file" id="cloudInputRestoreFile" accept=".json" style="display:none;">
-              </label>
-
-              <button class="btn btn-secondary" id="cloudBtnResetAllView" type="button" style="justify-content:flex-start;width:100%;padding:12px 14px;color:#dc2626;border-color:rgba(220,38,38,0.3);background:rgba(254,242,242,0.6);">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-                <div style="text-align:left;">
-                  <div style="font-weight:600;">Limpar Todos os Registros (Base Limpa)</div>
-                  <div style="font-size:11.5px;color:#991b1b;font-weight:normal;">Zera inventário, peças, usuários e notas para iniciar novo preenchimento</div>
-                </div>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Grade de Estatísticas da Nuvem -->
-        <h3 style="font-size:15px;margin-bottom:12px;">Registros Integrados na Nuvem Municipal</h3>
-        <div class="cloud-stat-grid">
-          <div class="cloud-stat-card">
-            <div class="cloud-stat-header">
-              <span>Equipamentos no Inventário</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-            </div>
-            <div class="cloud-stat-num" id="cloudStatInv">--</div>
-            <div class="cloud-stat-sub">Sincronizado na nuvem</div>
-          </div>
-
-          <div class="cloud-stat-card">
-            <div class="cloud-stat-header">
-              <span>Peças</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
-            </div>
-            <div class="cloud-stat-num" id="cloudStatPecas">--</div>
-            <div class="cloud-stat-sub">Almoxarifado TI</div>
-          </div>
-
-          <div class="cloud-stat-card">
-            <div class="cloud-stat-header">
-              <span>Equipe & Usuários</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
-            <div class="cloud-stat-num" id="cloudStatOp">--</div>
-            <div class="cloud-stat-sub">Membros cadastrados</div>
-          </div>
-
-          <div class="cloud-stat-card">
-            <div class="cloud-stat-header">
-              <span>Rotinas de Backup</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/></svg>
-            </div>
-            <div class="cloud-stat-num" id="cloudStatBkp">--</div>
-            <div class="cloud-stat-sub">Análises protegidas</div>
-          </div>
-
-          <div class="cloud-stat-card">
-            <div class="cloud-stat-header">
-              <span>Observações & Demandas</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
-            </div>
-            <div class="cloud-stat-num" id="cloudStatObs">--</div>
-            <div class="cloud-stat-sub">Vistorias registradas</div>
-          </div>
-
-          <div class="cloud-stat-card">
-            <div class="cloud-stat-header">
-              <span>Tarefas & Checklist TI</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            </div>
-            <div class="cloud-stat-num" id="cloudStatTar">--</div>
-            <div class="cloud-stat-sub">Atividades de suporte</div>
-          </div>
-        </div>
-
-        <!-- Histórico e Auditoria de Sincronizações -->
-        <div class="panel">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
-            <div>
-              <h2>Histórico de Sincronizações em Nuvem</h2>
-              <p class="panel-sub" style="margin-bottom:0;">Registro de transações e replicação automática</p>
-            </div>
-            <span class="badge green" id="cloudSyncStateBadge">🟢 Operação Normal</span>
-          </div>
-
-          <div class="table-wrap" style="border:1px solid var(--border);">
-            <table>
-              <thead>
-                <tr>
-                  <th>Data e Hora</th>
-                  <th>Tipo</th>
-                  <th>Total de Itens</th>
-                  <th>Detalhes do Envio</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="cloudLogsTableBody">
-                <tr><td colspan="5"><div class="empty-state">Nenhum evento registrado ainda.</div></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-    </div>
-  </div>
-</div>
-
-<!-- ============ DRAWER (cadastro/edição) ============ -->
+      <!-- ============ DRAWER (cadastro/edição) ============ -->
 <div class="drawer-overlay" id="drawerOverlay"></div>
 <aside class="drawer" id="drawer">
   <div class="drawer-head">
@@ -1103,100 +904,6 @@
   <div class="drawer-foot" id="drawerFoot">
     <button class="btn btn-secondary" id="drawerCancel">Cancelar</button>
     <button class="btn btn-primary" id="drawerSave">Salvar</button>
-  </div>
-</aside>
-
-<!-- ============ DRAWER LATERAL DE SINCRONIZAÇÃO EM NUVEM ============ -->
-<div class="cloud-sync-drawer-overlay" id="cloudDrawerOverlay"></div>
-<aside class="cloud-sync-drawer" id="cloudDrawer">
-  <div class="drawer-head" style="background:var(--green-900);color:#fff;border-bottom:none;">
-    <div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2.2">
-          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-        </svg>
-        <h2 style="color:#fff;font-size:18px;">Nuvem Municipal</h2>
-      </div>
-      <p style="color:#DCC4D8;font-size:12px;margin-top:3px;">Google Cloud Firestore em Tempo Real</p>
-    </div>
-    <button class="drawer-close" id="cloudDrawerCloseBtn" style="color:#DCC4D8;">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-    </button>
-  </div>
-
-  <div class="drawer-body" style="gap:18px;">
-    <!-- Card de status atual -->
-    <div style="background:var(--surface-muted);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;display:flex;flex-direction:column;gap:10px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span style="font-size:12.5px;color:var(--ink-soft);font-weight:600;">Status do Envio:</span>
-        <span class="badge green" id="cloudDrawerStatusBadge">🟢 Sincronizado</span>
-      </div>
-      <div style="font-size:12px;color:var(--ink-faint);" id="cloudDrawerMessage">Todos os dados locais correspondem à nuvem.</div>
-      <div style="font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--border);padding-top:8px;">
-        Última sincronização: <strong id="cloudDrawerLastTime">--</strong>
-      </div>
-    </div>
-
-    <!-- Toggle da Sincronização Automática -->
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;display:flex;align-items:center;justify-content:space-between;">
-      <div>
-        <div style="font-weight:600;font-size:13px;color:var(--ink);">Sincronização Automática</div>
-        <div style="font-size:11.5px;color:var(--ink-faint);">Salva alterações automaticamente</div>
-      </div>
-      <label class="cloud-switch" for="cloudDrawerAutoSyncToggle">
-        <input type="checkbox" id="cloudDrawerAutoSyncToggle" checked>
-        <span class="cloud-slider"></span>
-      </label>
-    </div>
-
-    <!-- Ações Imediatas -->
-    <div style="display:flex;gap:10px;">
-      <button class="btn btn-primary" id="cloudDrawerSyncNowBtn" style="flex:1;justify-content:center;" type="button">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
-        Sincronizar Agora
-      </button>
-      <button class="btn btn-secondary" id="cloudDrawerPullBtn" style="flex:1;justify-content:center;" type="button">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Puxar da Nuvem
-      </button>
-    </div>
-
-    <!-- Resumo dos Registros -->
-    <div>
-      <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:8px;">Dados Protegidos</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div style="background:var(--surface-muted);padding:8px 10px;border-radius:6px;font-size:12px;">
-          <span style="color:var(--ink-faint);">Inventário:</span> <strong id="cloudDrawerStatInv">--</strong>
-        </div>
-        <div style="background:var(--surface-muted);padding:8px 10px;border-radius:6px;font-size:12px;">
-          <span style="color:var(--ink-faint);">Peças:</span> <strong id="cloudDrawerStatPecas">--</strong>
-        </div>
-        <div style="background:var(--surface-muted);padding:8px 10px;border-radius:6px;font-size:12px;">
-          <span style="color:var(--ink-faint);">Equipe TI:</span> <strong id="cloudDrawerStatOp">--</strong>
-        </div>
-        <div style="background:var(--surface-muted);padding:8px 10px;border-radius:6px;font-size:12px;">
-          <span style="color:var(--ink-faint);">Backups:</span> <strong id="cloudDrawerStatBkp">--</strong>
-        </div>
-      </div>
-    </div>
-
-    <!-- Histórico de Envios Recentes -->
-    <div style="flex:1;display:flex;flex-direction:column;min-height:0;">
-      <div style="font-size:12.5px;font-weight:600;color:var(--ink);margin-bottom:8px;">Últimos Eventos</div>
-      <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;" id="cloudDrawerLogsList">
-        <div style="font-size:11.5px;color:var(--ink-faint);text-align:center;padding:12px;">Nenhum log no momento.</div>
-      </div>
-    </div>
-
-    <!-- Acesso Rápido à Tela Completa -->
-    <div style="display:flex;gap:8px;width:100%;">
-      <button class="btn btn-secondary" id="cloudDrawerOpenFullViewBtn" type="button" style="flex:1;justify-content:center;font-size:12.5px;">
-        Abrir Central da Nuvem
-      </button>
-      <button class="btn btn-secondary" id="cloudDrawerResetBtn" type="button" title="Limpar todos os registros e iniciar base vazia" style="color:#dc2626;border-color:rgba(220,38,38,0.3);padding:8px 12px;font-size:12px;">
-        Zerar Base
-      </button>
-    </div>
   </div>
 </aside>
 
@@ -1444,6 +1151,7 @@
 <script src="/js/02-observacoes-dados-e-auth.js"></script>
 <script src="/js/03-helpers-filtros.js"></script>
 <script src="/js/16-paginacao.js"></script>
+<script src="/js/17-acoes.js"></script>
 <script src="/js/03b-carregar.js"></script>
 <script src="/js/04-inventario.js"></script>
 <script src="/js/05-pecas-usuarios-backups.js"></script>

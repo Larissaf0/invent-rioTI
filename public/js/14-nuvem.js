@@ -325,11 +325,6 @@ function initCloudSyncSystem(){
 
   function applyRemoteCloudData(remote){
     if(!remote || typeof remote !== 'object') return;
-    // Se o payload remoto contém dados fictícios de teste antigos (ex: PAT-2211 ou Carlos Mendes), descarta
-    if(Array.isArray(remote.inventario) && remote.inventario.some(i => i.patrimonio === 'PAT-2211' || i.patrimonio === 'PAT-2201')){
-      console.warn('Payload remoto legado com dados fictícios ignorado.');
-      return;
-    }
     if(Array.isArray(remote.inventario)){
       remote.inventario.forEach(i => { if(i.setor) i.setor = normalizeSetor(i.setor); });
       inventario = remote.inventario;

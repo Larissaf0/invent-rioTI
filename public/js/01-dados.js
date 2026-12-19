@@ -1,5 +1,5 @@
 /* =====================================================
-   DADOS FICTÍCIOS
+   OPÇÕES DE CADASTRO (listas vazias: o usuário digita ou escolhe o que já foi cadastrado)
 ===================================================== */
 /* =====================================================
    ESTRUTURA DE SECRETARIAS E ÓRGÃOS MUNICIPAIS
@@ -91,72 +91,13 @@ function normalizeSetor(s){
 
 /* Predefinições de Hardware (selecionáveis ou expansíveis pelo usuário, estilo planilha) */
 const HARDWARE_PRESETS = {
-  equipamento:[
-    "PC Desktop HP ProDesk 400","PC Desktop Dell OptiPlex 3090","Notebook Dell Latitude 5420",
-    "Desktop Positivo Master","Impressora HP LaserJet M404","Notebook Lenovo ThinkPad E14",
-    "Nobreak SMS 1500VA","Switch TP-Link 24 portas","Desktop Dell OptiPlex 3080",
-    "Notebook Acer Aspire 5","Servidor Dell PowerEdge R440","Scanner Fujitsu ScanSnap"
-  ],
-  processador:[
-    "Core i3","Core i5","Core i5 11ª geração","Core i7","Xeon Silver","Ryzen 5","Não aplicável"
-  ],
-  ram:[
-    "128MB DDR",
-    "256MB DDR",
-    "256MB DDR2",
-    "384MB DDR",
-    "512MB DDR",
-    "512MB DDR2",
-    "512MB DDR3",
-    "768MB DDR2",
-    "1GB DDR",
-    "1GB DDR2",
-    "1GB DDR3",
-    "1.5GB DDR2",
-    "1.5GB DDR3",
-    "2GB DDR2",
-    "2GB DDR3",
-    "2GB DDR4",
-    "3GB DDR3",
-    "4GB DDR3",
-    "4GB DDR4",
-    "6GB DDR3",
-    "6GB DDR4",
-    "8GB DDR3",
-    "8GB DDR4",
-    "12GB DDR4",
-    "16GB DDR4",
-    "16GB DDR5",
-    "24GB DDR4",
-    "32GB DDR4",
-    "32GB DDR5",
-    "64GB DDR4",
-    "64GB DDR5",
-    "Personalizado (Digitar valor)",
-    "Não aplicável"
-  ],
-  tipoArmazenamento:[
-    "SSD NVMe M.2","SSD SATA","HD / HDD SATA","Híbrido (SSD + HD)","2x HD SATA (RAID)","Não aplicável"
-  ],
-  armazenamento:[
-    "SSD NVMe 256GB","SSD NVMe 512GB","SSD NVMe 1TB","SSD SATA 240GB","SSD SATA 256GB","SSD SATA 480GB","SSD SATA 512GB","SSD SATA 1TB","HD SATA 500GB","HD SATA 1TB","2x HD 1TB","Não aplicável"
-  ],
-  complemento:[
-    "—","Laser monocromática","1500VA senoidal","Gigabit gerenciável","Scanner de mesa"
-  ],
-  origemFornecedor:[
-    "Almoxarifado TI (Estoque Central)",
-    "Fornecedor / Compra / Pregão Eletrônico",
-    "Pregão Eletrônico 08/2025",
-    "Pregão Eletrônico 12/2024",
-    "Pregão Eletrônico 03/2023",
-    "Compra Direta / Dispensa",
-    "Doação / Convênio Estadual",
-    "Recolhimento / Desmonte de Equipamento",
-    "Recolhimento / Desmonte / Sucata",
-    "Transferência entre Sec./Órgãos",
-    "Aquisição Emergencial"
-  ]
+  equipamento:[],
+  processador:[],
+  ram:[],
+  tipoArmazenamento:[],
+  armazenamento:[],
+  complemento:[],
+  origemFornecedor:[]
 };
 
 function addHardwarePreset(category, val){

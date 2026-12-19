@@ -6,7 +6,7 @@ const FORMS = {
     title:{new:"Novo item de inventário", edit:"Editar item de inventário", details:"Detalhes do equipamento"},
     subtitle:"Dados do equipamento, predefinição de hardware e alocação",
     fields:[
-      {key:"patrimonio", label:"Nº de patrimônio", type:"text", placeholder:"Ex.: PAT-2213"},
+      {key:"patrimonio", label:"Nº de patrimônio", type:"text", placeholder:"Ex.: 012345"},
       {key:"equipamento", label:"Equipamento (selecionar ou digitar novo)", type:"combo-hardware", preset:"equipamento", placeholder:"Selecione ou digite um novo equipamento..."},
       {key:"setor", label:"Setor", type:"select", options:()=>SETORES},
       {key:"usuario", label:"Usuário responsável", type:"text", placeholder:"Nome do servidor ou local"},

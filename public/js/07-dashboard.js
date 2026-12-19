@@ -85,7 +85,7 @@ function renderDashInventoryChart(){
 
   chartContainer.innerHTML = "";
   if(!dataset.length){
-    chartContainer.innerHTML = `<div class="empty-state" style="padding:30px 10px;">Sem equipamentos para este status.</div>`;
+    chartContainer.innerHTML = '';
     legendContainer.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:24px;">Nenhum setor possui equipamentos com o filtro selecionado.</div>`;
     return;
   }

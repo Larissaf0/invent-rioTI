@@ -931,6 +931,14 @@ function saveDrawer(){
     record[f.key] = v;
   });
 
+  if(module === "inventario"){
+    const pat = String(record.patrimonio || '').trim();
+    const repetido = arr.some((x, i) => String(x.patrimonio || '').trim() === pat && i !== idx);
+    if(pat && pat !== '—' && repetido){
+      showToast('Já existe um equipamento com o tombamento ' + pat + '. Cada tombamento deve ser único.');
+      return;
+    }
+  }
   const isEdit = idx !== null && idx !== undefined;
   if(module === "inventario"){
     ["equipamento","processador","ram","tipoArmazenamento","armazenamento","complemento"].forEach(k=>{

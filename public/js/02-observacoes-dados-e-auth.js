@@ -666,25 +666,6 @@ function normalizePecaCategoria(cat){
 
 function loadAppState(){
   try {
-    // Limpeza forçada de dados fictícios residuais do localStorage antigo
-    const CLEAN_KEY = 'gt_clean_no_mock_v3';
-    if(localStorage.getItem('gt_clean_mock_version') !== CLEAN_KEY){
-      const rawInv = localStorage.getItem('gt_inventario') || '';
-      const rawOps = localStorage.getItem('gt_operadores') || '';
-      if(rawInv.includes('PAT-2211') || rawInv.includes('PAT-2201') || rawOps.includes('Carlos Mendes') || rawInv.includes('Desktop HP')){
-        localStorage.removeItem('gt_inventario');
-        localStorage.removeItem('gt_usuarios');
-        localStorage.removeItem('gt_backups');
-        localStorage.removeItem('gt_pecas');
-        localStorage.removeItem('gt_observacoes');
-        localStorage.removeItem('gt_tarefas');
-        localStorage.removeItem('gt_bloco_notas');
-        localStorage.removeItem('gt_secretarias_notas');
-        localStorage.removeItem('gt_operadores');
-        localStorage.removeItem('gt_active_operator');
-      }
-      localStorage.setItem('gt_clean_mock_version', CLEAN_KEY);
-    }
 
     const inv = localStorage.getItem('gt_inventario');
     if(inv) inventario = JSON.parse(inv);

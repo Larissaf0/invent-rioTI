@@ -162,7 +162,7 @@
     link.id = 'linkEsqueciSenha';
     link.href = '#';
     link.textContent = 'Esqueci minha senha';
-    link.style.cssText = 'display:inline-block;margin-top:8px;font-size:12px;color:#4A1450;text-decoration:underline;cursor:pointer;';
+    link.style.cssText = 'display:block;width:max-content;margin:8px 0 0 auto;font-size:12px;color:#4A1450;text-decoration:none;white-space:nowrap;cursor:pointer;';
     link.addEventListener('click', async (e) => {
       e.preventDefault();
       const email = (document.getElementById('loginGateEmail')?.value || '').trim();
