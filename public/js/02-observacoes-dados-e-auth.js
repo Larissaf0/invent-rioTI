@@ -151,7 +151,6 @@ const DEFAULT_OPERADORES = [
     nome: "Larissa Fernanda",
     usuario: "larissa",
     email: "laaryfernanda.lf@gmail.com",
-    senhaHash: "ac6935abdae01b112a70522b1a9f11c572e05355d6bd462c70fc85550a9f4872",
     cargo: "Administradora",
     nivel: "Administrador",
     ativo: true,
@@ -162,7 +161,6 @@ const DEFAULT_OPERADORES = [
     nome: "Bruno",
     usuario: "bruno",
     email: "bruno@prefeitura.gov.br",
-    senhaHash: "a4b6209d2d506fe9633cc207d31c709b7444e223661f76854d6b7c1bb1b1526e",
     cargo: "Estagiário de TI",
     nivel: "Estagiário",
     ativo: true,
@@ -173,7 +171,6 @@ const DEFAULT_OPERADORES = [
     nome: "Horacio",
     usuario: "horacio",
     email: "horacio@prefeitura.gov.br",
-    senhaHash: "a4b6209d2d506fe9633cc207d31c709b7444e223661f76854d6b7c1bb1b1526e",
     cargo: "Estagiário de TI",
     nivel: "Estagiário",
     ativo: true,
@@ -364,6 +361,7 @@ function applyLoginSuccess(op, remember = true){
 }
 
 function performLogout(silent = false){
+  if(window.FB) window.FB.sair();
   currentOperator = null;
   try {
     sessionStorage.removeItem('gt_active_operator');
@@ -452,10 +450,18 @@ window.handleLoginGateSubmit = async function(e){
       return false;
     }
 
-    const isMatch = await verifyOperatorPassword(found, pass);
+    const resultado = await window.FB.entrar(found.email || loginUser, pass);
+    if(!resultado.ok){
+      showLoginError(resultado.motivo === 'senha'
+        ? "Senha incorreta. Verifique suas credenciais de acesso."
+        : "Não foi possível conectar ao servidor de login. Verifique a internet e tente de novo.");
+      return false;
+    }
+    const isMatch = true;
     if(isMatch){
       if(errorAlert) errorAlert.style.display = 'none';
       applyLoginSuccess(found, remember);
+      try { await window.FB.iniciarSessao(); } catch(e){ console.error(e); showLoginError("Login feito, mas não foi possível carregar os dados da nuvem."); }
       if(typeof showToast === 'function'){
         showToast(`✅ Acesso autorizado! Bem-vindo(a), ${found.nome}.`);
       }
@@ -479,12 +485,6 @@ try {
   document.getElementById('loginGateSubmitBtn')?.addEventListener('click', window.handleLoginGateSubmit);
 } catch(e){}
 
-function isVisitor(op = currentOperator){
-  if(!op) return false;
-  const nivel = (op.nivel || '').toLowerCase();
-  const cargo = (op.cargo || '').toLowerCase();
-  return nivel.includes('visitante') || nivel.includes('visualizador') || cargo.includes('visualiza');
-}
 
 function getDeletedOperatorIds(){
   try {
@@ -643,6 +643,9 @@ function saveAppState(){
     }
   } catch(e){}
 
+  if(currentOperator && window.FB){
+    window.FB.sincronizar().catch(e => console.warn('Sincronização falhou:', e));
+  }
   if(currentOperator){
     triggerCloudAutoSync();
   }

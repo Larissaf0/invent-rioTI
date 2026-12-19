@@ -3193,3 +3193,6 @@ body.perfil-estagiario .sidebar{background:#7A2B5E;}
 
 .kpi-clicavel{cursor:pointer;transition:transform .15s ease, box-shadow .15s ease;}
 .kpi-clicavel:hover{transform:translateY(-2px);}
+
+/* Cadastro de novos usuários é feito no console do Firebase (Authentication → Add user) */
+#authTabRegisterBtn, #authListAddBtn, #authRegisterForm { display: none !important; }

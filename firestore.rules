@@ -1,0 +1,48 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function perfilExiste() {
+      return exists(/databases/$(database)/documents/perfis/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return signedIn() && perfilExiste() &&
+             get(/databases/$(database)/documents/perfis/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function docValido() {
+      return request.resource.data.keys().hasOnly(['dados']) &&
+             request.resource.data.dados is string &&
+             request.resource.data.dados.size() <= 900000;
+    }
+
+    // Perfis: cada usuário lê o próprio; só admin lê todos e gerencia
+    match /perfis/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if isAdmin() &&
+                              request.resource.data.keys().hasOnly(['nome', 'email', 'role']) &&
+                              request.resource.data.role in ['admin', 'estagiario'];
+      allow delete: if isAdmin();
+    }
+
+    // Dados do sistema: qualquer usuário logado lê e grava; exclusão só admin
+    match /inventario/{id}   { allow read: if signedIn(); allow create, update: if signedIn() && docValido(); allow delete: if isAdmin(); }
+    match /pecas/{id}        { allow read: if signedIn(); allow create, update: if signedIn() && docValido(); allow delete: if isAdmin(); }
+    match /observacoes/{id}  { allow read: if signedIn(); allow create, update: if signedIn() && docValido(); allow delete: if isAdmin(); }
+    match /backups/{id}      { allow read: if signedIn(); allow create, update: if signedIn() && docValido(); allow delete: if isAdmin(); }
+    match /tarefas/{id}      { allow read: if signedIn(); allow create, update: if signedIn() && docValido(); allow delete: if isAdmin(); }
+    match /notas/{id}        { allow read: if signedIn(); allow create, update: if signedIn() && docValido(); allow delete: if isAdmin(); }
+    match /secretarias/{id}  { allow read: if signedIn(); allow create, update: if signedIn() && docValido(); allow delete: if isAdmin(); }
+    match /usuarios/{id}     { allow read: if signedIn(); allow create, update: if signedIn() && docValido(); allow delete: if isAdmin(); }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
