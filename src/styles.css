@@ -3196,3 +3196,12 @@ body.perfil-estagiario .sidebar{background:#7A2B5E;}
 
 /* Cadastro de novos usuários é feito no console do Firebase (Authentication → Add user) */
 #authTabRegisterBtn, #authListAddBtn, #authRegisterForm { display: none !important; }
+
+/* Estagiário não vê ações de nuvem, cópia, setores nem edição de usuários */
+body.perfil-estagiario #btnSincronizarAgora,
+body.perfil-estagiario #btnExportarCopia,
+body.perfil-estagiario #btnSetores,
+body.perfil-estagiario #authTabListBtn,
+body.perfil-estagiario [data-edit-op],
+body.perfil-estagiario [data-delete-op],
+body.perfil-estagiario .op-menu-btn { display: none !important; }

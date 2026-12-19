@@ -1,6 +1,10 @@
 /* =====================================================
    SISTEMA DE NUVEM & SINCRONIZAÇÃO AUTOMÁTICA
 ===================================================== */
+function ajustarTituloUsuarios(){
+  const t = document.getElementById('authModalTitulo');
+  if(t) t.textContent = isEstagiario() ? 'Meu perfil' : 'Usuários e Acessos';
+}
 function updateCloudStatsBadges(){
   const invCount = Array.isArray(inventario) ? inventario.length : 0;
   const pecasCount = Array.isArray(pecasAvulsas) ? pecasAvulsas.length : 0;

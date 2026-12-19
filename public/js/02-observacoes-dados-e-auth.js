@@ -272,6 +272,7 @@ function isVisitor(op = currentOperator){
 // ==========================================
 function updateActiveOperatorUI(){
   document.body.classList.toggle('perfil-estagiario', isEstagiario());
+  if(typeof ajustarTituloUsuarios === 'function') ajustarTituloUsuarios();
   const avatarEl = document.getElementById('topbarUserAvatar');
   const nameEl = document.getElementById('topbarUserName');
   const roleEl = document.getElementById('topbarUserRole');

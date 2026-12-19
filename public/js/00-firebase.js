@@ -184,7 +184,7 @@
     link.id = 'linkEsqueciSenha';
     link.href = '#';
     link.textContent = 'Esqueci minha senha';
-    link.style.cssText = 'display:block;width:max-content;margin:8px 0 0 auto;font-size:12px;color:#4A1450;text-decoration:none;white-space:nowrap;cursor:pointer;';
+    link.style.cssText = 'font-size:12px;color:#4A1450;text-decoration:underline;white-space:nowrap;cursor:pointer;';
     link.addEventListener('click', async (e) => {
       e.preventDefault();
       const email = (document.getElementById('loginGateEmail')?.value || '').trim();
@@ -194,7 +194,13 @@
       if (email) await window.FB.recuperarSenha(email);
       if (typeof showToast === 'function') showToast(msg); else alert(msg);
     });
-    senha.insertAdjacentElement('afterend', link);
+    const linha = document.createElement('div');
+    linha.style.cssText = 'display:flex;justify-content:flex-end;width:100%;margin-top:6px;';
+    linha.appendChild(link);
+    // sobe até o bloco do campo (fora do container com o ícone do olho) e insere depois dele
+    let bloco = senha;
+    while (bloco.parentElement && bloco.parentElement.id !== 'loginGateForm') bloco = bloco.parentElement;
+    bloco.insertAdjacentElement('afterend', linha);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', adicionarEsqueciSenha);
   else adicionarEsqueciSenha();
